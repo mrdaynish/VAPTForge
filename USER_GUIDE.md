@@ -366,7 +366,7 @@ python -m vaptforge serve --open
 
 The compiled interface is included. To rebuild it, run `npm --prefix frontend ci`, then `npm --prefix frontend run build`. Legacy CLI commands use separate unencrypted SQLite storage. For Linux package checks, see the build notes below.
 
-**Test scope** — 35 application tests passed. Linux checks covered extracted DEB launch, AppImage extraction mode, user installation and removal, vault reuse and report export on Debian. Native Windows and privileged DEB installation, FUSE mounting, Kali and Ubuntu need separate confirmation.
+**Test scope** — 36 application tests passed. Linux checks covered extracted DEB launch, AppImage extraction mode, user installation and removal, vault reuse and report export on Debian. Native Windows and privileged DEB installation, FUSE mounting, Kali and Ubuntu need separate confirmation.
 
 [Windows guide](docs/windows.md) · [Linux guide](docs/linux.md) · [Windows build](docs/build-windows.md) · [Linux build](docs/linux-build.md) · [Data design and verification](docs/verification.md) · [Case generator](tools/cases.py) · [Windows verifier for signed releases](windows/Verify-Update.ps1)
 

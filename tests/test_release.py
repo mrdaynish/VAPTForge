@@ -4,8 +4,10 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+from vaptforge import store
 from vaptforge.web import application
 
 
@@ -36,6 +38,18 @@ class ReleaseChecks(unittest.TestCase):
         self.path.write_bytes(b"invalid sqlite database" * 50)
         self.assertEqual(self.client.get("/api/health").status_code, 503)
         self.assertEqual(self.client.get("/api/projects").status_code, 503)
+
+    def test_invalid_database_releases_connection(self):
+        # Retain a reference so garbage collection cannot hide a leaked handle.
+        self.path.write_bytes(b"invalid sqlite database" * 50)
+        db = sqlite3.connect(self.path)
+        self.addCleanup(db.close)
+        with patch.object(store.sqlite3, "connect", return_value=db):
+            with self.assertRaises(sqlite3.DatabaseError):
+                store.connect(self.path)
+        with self.assertRaises(sqlite3.ProgrammingError):
+            db.cursor()
+        self.path.unlink()
 
     def test_absent_database(self):
         self.path.unlink()

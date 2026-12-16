@@ -44,9 +44,14 @@ CREATE TABLE IF NOT EXISTS history (
 def connect(path):
     path.parent.mkdir(exist_ok=True, parents=True)
     db = sqlite3.connect(path, timeout=10)
-    db.row_factory = sqlite3.Row
-    db.execute("PRAGMA foreign_keys = ON")
-    db.executescript(SCHEMA)
+    try:
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys = ON")
+        db.executescript(SCHEMA)
+    except BaseException:
+        # The caller's closing() only takes ownership after connect returns.
+        db.close()
+        raise
     return db
 
 

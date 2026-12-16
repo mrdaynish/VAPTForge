@@ -2,7 +2,7 @@
 
 ## Local checks
 
-- The Python suite contains 21 compatibility tests and 14 v4 checks. New coverage includes normalized imports, duplicate review, severity scoring, a closure gate, task history, image integrity, export separation, a 10,000-row parsing test, stale revisions, read-only migration, lock, backup and tamper rejection.
+- The Python suite contains 22 compatibility tests and 14 v4 checks. New coverage includes closing failed SQLite connections, normalized imports, duplicate review, severity scoring, a closure gate, task history, image integrity, export separation, a 10,000-row parsing test, stale revisions, read-only migration, lock, backup and tamper rejection.
 - Browser checks used Chromium on Linux with a disposable vault. They covered setup and inline validation, import, finding creation, CVSS calculation, image masking and save, report download, encrypted backup, locking and reopening. All 13 dashboard destinations opened. Eight views were checked for overflow at 390 pixels. These checks do not replace manual keyboard, screen reader, zoom or device testing.
 - Run `python tools/check_download.py` to verify the committed archive, executable machine types, source parity and checksums. The Windows workflow also starts the app, initializes a disposable vault, opens it after installation and checks retention after uninstall. Confirm that workflow passes before release.
 

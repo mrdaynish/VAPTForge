@@ -10,7 +10,7 @@ for tool in sha256sum dpkg-deb; do command -v "$tool" >/dev/null || fail "$tool 
 dir=$(dirname "$(readlink -f "$0")")
 file=${1:-"$dir/vaptforge_4.0.0_amd64.deb"}
 [ -f "$file" ] || fail "Place vaptforge_4.0.0_amd64.deb beside install.sh or pass its path."
-expected='4eaa3286d4de69ff616dbe5dc2ac4efa7ba31327a16699ac8753f8789f2507e6'
+expected='63aafd027b4673ec42f1de2df6d6e964e31a7c4a6abe20613fe5b422c3b7ed93'
 actual=$(sha256sum < "$file")
 [ "${actual%% *}" = "$expected" ] || fail "Debian package checksum mismatch."
 base="$HOME/.local/lib/vaptforge"
