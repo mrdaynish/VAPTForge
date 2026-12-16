@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><title>Assessment</title><style>body{font:16px/1.55 system-ui;max-width:860px;margin:5% auto;padding:2rem;color:#20304b;overflow-wrap:anywhere}h1,h2,b{color:#5944BC}p{white-space:pre-wrap}img{max-width:100%}hr{break-after:page}</style>
+<b>VAPTForge Labs   /   CLIENT</b>
+<h1>Student portal</h1>
+<p>Illustrative   ·   2026-12-16</p>
+<h2>Document control</h2>
+<p>Client   /   Northlake University · Fictional</p>
+<p>Assessor   /   Mohammad Danish</p>
+<p>Version   /   1.0</p>
+<p>Type   /   Web application</p>
+<p>Start   /   2026-12-09</p>
+<p>End   /   2026-12-16</p>
+<p>Audience   /   Service owners</p>
+<h2>Contents</h2>
+<p>01  Summary and scope     /     02  Priority actions     /     03  Findings and outcomes</p>
+<hr>
+<h2>01    Executive summary</h2>
+<p>A placement coordinator could change answers attributed to a student. Prioritize role boundaries before the next placement cycle. Two correctly denied or permitted controls remain in inventory.</p>
+<p>4 included findings. 3 active. Counts refer only to this export.</p>
+<b>HIGH     1 active</b>
+<b>MEDIUM     2 active</b>
+<h3>Scope</h3>
+<p>Placement portal, draft answers and decisions. Only fictional student and coordinator roles.</p>
+<h3>Exclusions</h3>
+<p>Production systems, personal records and third-party services.</p>
+<h3>Method</h3>
+<p>Compare supplied evidence with agreed policy and record exceptions for the responsible team.</p>
+<h3>Limitations</h3>
+<p>Training scenario. All records are fictional. No live testing or client engagement was performed.</p>
+<h3>Coverage</h3>
+<p>3 completed · 4 pending · 0 blocked · 4 excluded</p>
+<h2>02    Priority actions</h2>
+<h3>High   /   Coordinator can edit student answers</h3>
+<p>Registrar apps · 2026-12-14 · Separate approval permissions from answer editing and add a role regression check. · Confirmed</p>
+<h3>Medium   /   Draft previews in support logs</h3>
+<p>Platform · 2026-12-19 · Limit event records to a reference and event status. · In progress</p>
+<h3>Medium   /   Expired session retained</h3>
+<p>Registrar apps · 2026-12-24 · Enforce the approved server-side timeout. · Ready for retest</p>
+<hr>
+<h2>03    Findings and outcomes</h2>
+<b>VF-001    /    HIGH    /    Confirmed</b>
+<h3>Coordinator can edit student answers</h3>
+<p>Placement portal</p>
+<p>Category   /   Web controls</p>
+<p>Proof   /   The submitted role matrix records an allowed edit where the expected decision was deny. Both denial and success appear with HTTP 200 in separate controls.</p>
+<p>Impact   /   Student submissions could lose integrity and disputes could involve the wrong author.</p>
+<p>Business   /   High</p>
+<p>Cwe   /   CWE-284</p>
+<p>Rationale   /   A confirmed integrity impact crosses account ownership boundaries. No confidentiality loss was established.</p>
+<p>Remedy   /   Separate approval permissions from answer editing and add a role regression check.</p>
+<p>Owner   /   Registrar apps</p>
+<p>Due   /   2026-12-14</p>
+<b>VF-002    /    MEDIUM    /    In progress</b>
+<h3>Draft previews in support logs</h3>
+<p>Support console</p>
+<p>Category   /   Web controls</p>
+<p>Proof   /   The fictional log review includes a full draft preview attached to a support case.</p>
+<p>Impact   /   Support personnel can read text beyond the needs of the case.</p>
+<p>Business   /   Medium</p>
+<p>Cwe   /   CWE-532</p>
+<p>Rationale   /   The audience is restricted to the support team.</p>
+<p>Remedy   /   Limit event records to a reference and event status.</p>
+<p>Owner   /   Platform</p>
+<p>Due   /   2026-12-19</p>
+<b>VF-003    /    MEDIUM    /    Ready for retest</b>
+<h3>Expired session retained</h3>
+<p>Placement portal</p>
+<p>Category   /   Web controls</p>
+<p>Proof   /   The supplied expiry review shows a session active beyond the agreed timeout.</p>
+<p>Impact   /   A shared workstation may keep a prior session active.</p>
+<p>Business   /   Medium</p>
+<p>Cwe   /   CWE-613</p>
+<p>Rationale   /   Shared use increases exposure but requires access to the same device.</p>
+<p>Remedy   /   Enforce the approved server-side timeout.</p>
+<p>Owner   /   Registrar apps</p>
+<p>Due   /   2026-12-24</p>
+<b>VF-004    /    LOW    /    Resolved</b>
+<h3>Verbose error screen</h3>
+<p>Notification center</p>
+<p>Category   /   Web controls</p>
+<p>Proof   /   A synthetic error page displayed an internal queue name.</p>
+<p>Impact   /   The user sees internal system details.</p>
+<p>Business   /   Low</p>
+<p>Cwe   /   CWE-209</p>
+<p>Rationale   /   No student records or credentials appeared.</p>
+<p>Remedy   /   Use a reference number and keep diagnostics private.</p>
+<p>Owner   /   Platform</p>
+<p>Due   /   2026-12-29</p>Illustrative   /   Client   /   VAPTForge

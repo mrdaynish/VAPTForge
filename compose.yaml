@@ -1,0 +1,9 @@
+services:
+  forge:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - forge-data:/app/private
+volumes:
+  forge-data: {}

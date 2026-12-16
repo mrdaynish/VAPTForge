@@ -1,0 +1,61 @@
+<!doctype html><meta charset="utf-8"><title>Assessment</title><style>body{font:16px/1.55 system-ui;max-width:860px;margin:5% auto;padding:2rem;color:#20304b;overflow-wrap:anywhere}h1,h2,b{color:#006865}p{white-space:pre-wrap}img{max-width:100%}hr{break-after:page}</style>
+<b>VAPTForge Labs   /   CLIENT</b>
+<h1>Branch controls</h1>
+<p>Illustrative   ·   2026-12-16</p>
+<h2>Document control</h2>
+<p>Client   /   Northlake University · Fictional</p>
+<p>Assessor   /   Mohammad Danish</p>
+<p>Version   /   1.0</p>
+<p>Type   /   Network</p>
+<p>Start   /   2026-12-09</p>
+<p>End   /   2026-12-16</p>
+<p>Audience   /   Service owners</p>
+<h2>Contents</h2>
+<p>01  Summary and scope     /     02  Priority actions     /     03  Findings and outcomes</p>
+<hr>
+<h2>01    Executive summary</h2>
+<p>A retired transport policy remains assigned to a branch service. A second review found a gap in log retention. Inventory alone was not treated as evidence of either condition.</p>
+<p>2 included findings. 2 active. Counts refer only to this export.</p>
+<b>HIGH     1 active</b>
+<b>LOW     1 active</b>
+<h3>Scope</h3>
+<p>Synthetic branch configuration extracts, device inventory and governance records.</p>
+<h3>Exclusions</h3>
+<p>Production systems, personal records and third-party services.</p>
+<h3>Method</h3>
+<p>Compare supplied evidence with agreed policy and record exceptions for the responsible team.</p>
+<h3>Limitations</h3>
+<p>Training scenario. All records are fictional. No live testing or client engagement was performed.</p>
+<h3>Coverage</h3>
+<p>7 completed · 4 pending · 0 blocked · 0 excluded</p>
+<h2>02    Priority actions</h2>
+<h3>High   /   Transport policy exception expired</h3>
+<p>Infrastructure · 2026-12-14 · Apply the approved encrypted transport profile and retire the old exception. · In progress</p>
+<h3>Low   /   Audit retention below policy</h3>
+<p>Operations · 2026-12-19 · Set retention to thirty days and verify capacity. · Confirmed</p>
+<hr>
+<h2>03    Findings and outcomes</h2>
+<b>VF-001    /    HIGH    /    In progress</b>
+<h3>Transport policy exception expired</h3>
+<p>Branch gateway</p>
+<p>Category   /   Configuration</p>
+<p>Proof   /   Configuration review CR-17 documents an expired exception for unencrypted business records.</p>
+<p>Impact   /   Records in transit may be exposed outside their intended trust boundary.</p>
+<p>Business   /   High</p>
+<p>Cwe   /   CWE-319</p>
+<p>Rationale   /   Sensitive records are involved and the compensating control has expired.</p>
+<p>Remedy   /   Apply the approved encrypted transport profile and retire the old exception.</p>
+<p>Owner   /   Infrastructure</p>
+<p>Due   /   2026-12-14</p>
+<b>VF-002    /    LOW    /    Confirmed</b>
+<h3>Audit retention below policy</h3>
+<p>Log collector</p>
+<p>Category   /   Configuration</p>
+<p>Proof   /   The configuration extract retains seven days. The fictional policy requires thirty.</p>
+<p>Impact   /   Delayed incident reviews may lack activity evidence.</p>
+<p>Business   /   Low</p>
+<p>Cwe   /   Governance</p>
+<p>Rationale   /   Central archives reduce immediate impact.</p>
+<p>Remedy   /   Set retention to thirty days and verify capacity.</p>
+<p>Owner   /   Operations</p>
+<p>Due   /   2026-12-19</p>Illustrative   /   Client   /   VAPTForge

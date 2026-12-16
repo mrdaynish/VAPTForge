@@ -1,0 +1,1 @@
+{"catalogVersion":"Fictional lab · 01","vulnerabilities":[{"cveID":"CVE-2099-10001","vulnerabilityName":"Training portal permissions","requiredAction":"Review documented role permissions and record a retest.","cvss":6.5}]}

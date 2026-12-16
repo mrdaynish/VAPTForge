@@ -1,0 +1,1 @@
+<NessusClientData_v2><Report name="Fictional training"><ReportHost name="portal.example"><ReportItem pluginName="Training portal permissions" pluginID="100"><synopsis>Fictional access review</synopsis><cve>CVE-2099-10001</cve><cvss3_base_score>6.5</cvss3_base_score><solution>Review role assignments.</solution></ReportItem></ReportHost></Report></NessusClientData_v2>

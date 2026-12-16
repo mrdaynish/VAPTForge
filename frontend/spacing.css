@@ -1,0 +1,110 @@
+/* Layout owns the distance between controls. Labels stay with their fields. */
+:root {
+  --field-gap: 16px;
+  --card-gap: 14px;
+  --action-gap: 10px;
+}
+.dialog form,
+.dialog form .calc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--field-gap);
+  align-content: start;
+}
+.dialog form > *,
+.dialog form .calc > *,
+.dialog form .pair > .field,
+.dialog form .stickySave > button.primary,
+.dialog form > button.link,
+.dialog form > .tick {
+  min-width: 0;
+  margin-block: 0;
+}
+.dialog form .pair {
+  gap: var(--field-gap);
+  min-width: 0;
+  align-items: start;
+}
+.dialog form .field {gap: 8px; grid-template-columns: minmax(0,1fr)}
+.dialog form > .eyebrow + h2 {margin-top:-4px}
+.dialog form .stickySave {padding-top: 14px}
+.dialog form :is(input, textarea, button, summary) {scroll-margin-block: 12px}
+.dialog form details, .gridCards details {min-width:0; overflow-wrap:anywhere}
+.dialog form details[open] > :not(summary),
+.gridCards details[open] > :not(summary) {
+  margin-block: var(--field-gap) 0;
+}
+.dialog form details[open] > .pair {margin-bottom:0}
+.dialog form details[open] > .calc {margin-bottom:0}
+.dialog form .calc > .row {gap:var(--action-gap)}
+.dialog form .calc > .row input {min-width:min(100%,175px)}
+.dialog form .calc > h3 {margin:0}
+.dialog form :is(.field,.pair) > :is(input,textarea,.pick) {max-width:100%;min-width:0}
+.dialog form .fieldError {margin:0}
+.dialog form .field > .fieldError {gap:6px}
+.dialog form .trail > :last-child {margin-bottom:0}
+.dialog form .rules {gap:7px}
+.dialog form details > summary, .gridCards details > summary {line-height:1.55}
+.dialog form details:focus-within, .gridCards details:focus-within {border-color:#ae9bff80}
+.dialog form details[open] > summary,.gridCards details[open] > summary {
+  padding-bottom:12px;
+  border-bottom:1px solid var(--edge);
+}
+.dialog form .dropzone {margin:0}
+.dialog form > .pair + details, .dialog form > .field + details {align-self:start}
+
+/* Repeated cards have independent content and action spacing. */
+.gridCards > .box {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:var(--card-gap);
+  min-width:0;
+}
+.gridCards > .box > * {margin-block:0;min-width:0;overflow-wrap:anywhere}
+.gridCards > .box > :is(button,.pill) {align-self:flex-start}
+.gridCards > .box > :is(button,.cardActions):last-child {margin-top:auto}
+.gridCards .cardActions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--action-gap);
+  align-items:center;
+}
+.gridCards .cardActions button,.gridCards .templateHeading h3 {margin:0}
+.gridCards .templateHeading {display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.gridCards .templateCard > details {margin-top:auto}
+.gridCards .templateCard > button:last-child {
+  align-self:stretch;
+  margin-top:0;
+  justify-content:space-between;
+  padding:12px 15px;
+  border-color:#b69dff66;
+  color:#ede8ff;
+  background:linear-gradient(110deg,#6443bf55,#55489640);
+}
+.gridCards .templateCard > button:last-child:hover {background-color:#8063ef44}
+.guidanceItem {display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+.guidanceItem b {font-size:13px}
+.guidanceItem p {margin:0;white-space:pre-wrap}
+.imageHash {display:block;overflow-wrap:anywhere}
+.gridCards > .box > :is(p,small):empty {display:none}
+.page > .box.slab + .box, .page > .gridCards + h3 {margin-top:var(--field-gap)}
+.page > .box.slab > .line {padding-inline:8px;gap:12px}
+.page > .box.slab > .line:first-of-type {margin-top:10px}
+.page .row,.dialog .row {gap:var(--action-gap)}
+.page .row.formats {gap:4px}
+.dialog .recoveryPanel .row {gap:12px}
+.dialog .recoveryPanel h3 {margin:0 0 8px}
+.dialog > .row + h3 {margin-top:22px}
+@media(max-width:800px){
+  .dialog form .pair {grid-template-columns:minmax(0,1fr)}
+  .page .box.slab > .line {flex-wrap:wrap;text-align:left}
+}
+@media(max-width:550px){
+  :root {--field-gap:14px;--card-gap:14px}
+  .dialog form .calc, .dialog form details {padding:12px}
+  .dialog form details details {padding:10px}
+  .dialog form .calc > .row > button {width:100%}
+  .dialog form input[type=date] {min-height:44px;appearance:none}
+  .gridCards .cardActions > button {flex:1 1 auto}
+}

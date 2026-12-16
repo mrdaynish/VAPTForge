@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+umask 077
+base=$(dirname "$(readlink -f "$0")")
+exec "$base/python/bin/python3.12" -I -B -m vaptforge.linux_main "$@"

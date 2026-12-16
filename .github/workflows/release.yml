@@ -1,0 +1,81 @@
+name: Windows desktop release
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare toolchain
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements.txt httpx ziglang==0.13.0
+          if ($LASTEXITCODE) { throw 'Python installation failed' }
+          python -c "import ziglang,pathlib; print(pathlib.Path(ziglang.__file__).parent)" >> $env:GITHUB_PATH
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          "${env:ProgramFiles(x86)}\NSIS" >> $env:GITHUB_PATH
+      - run: npm --prefix frontend ci
+      - run: npm --prefix frontend run build
+      - run: python -m unittest discover -s tests
+      - run: python tools/build_download.py
+      - run: python tools/check_download.py
+      - run: ./windows/smoke.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-x64
+          path: |
+            downloads/*.zip
+            downloads/*.exe
+            downloads/*.sha256
+          if-no-files-found: error
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check packaged Linux applications
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y desktop-file-utils
+          chmod +x downloads/linux/*.AppImage
+          python3 linux/check.py
+      - name: Check Debian installation and removal
+        run: |
+          sudo apt-get install -y ./downloads/linux/vaptforge_4.0.0_amd64.deb
+          vaptforge --version
+          sudo apt-get remove -y vaptforge
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: downloads/linux/*
+          if-no-files-found: error
+  draft:
+    needs: [build, linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-x64
+          path: downloads
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-x64
+          path: downloads
+      - name: Prepare draft for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" downloads/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "VAPTForge $TAG" --notes "Unsigned Windows and Linux x64 builds. Verify the SHA-256 files before installation."

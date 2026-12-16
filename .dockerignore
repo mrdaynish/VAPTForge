@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!vaptforge/
+!vaptforge/**
+**/__pycache__/
+**/*.pyc
+!LICENSE
+!frontend/THIRD-PARTY.txt

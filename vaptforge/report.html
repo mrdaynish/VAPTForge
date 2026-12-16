@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>$project · VAPTForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#192e44;font:15px Arial,sans-serif}
+main,header div{width:min(1110px,93%);margin:auto}header{background:#112a3b;color:white;padding:19px 0}
+header div,nav,aside{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header b{font-size:20px;letter-spacing:-.5px}
+header b span{color:#62e3c4}header small{margin-left:auto;color:#bdd1dc}
+h1{font-size:37px;letter-spacing:-1.3px;margin:34px 0 6px}p,small,.num{color:#526a7c}p{margin:0}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:25px 0 30px}
+section div,main>div{background:white;border:1px solid #dce4eb;border-radius:12px;overflow:hidden}
+section div{padding:18px;color:#526a7c;font-size:14px}strong{display:block;font-size:30px;margin-top:8px;color:#112a3b}
+section div:last-child strong{color:#087562}nav{padding:17px}input,select,button{font:inherit;padding:9px 12px;border:1px solid #cbd6df;border-radius:7px;background:white;color:inherit;max-width:100%}
+input{flex:1;min-width:150px}button{background:#135e58;color:white;cursor:pointer}summary,aside{display:grid;grid-template-columns:65px 2fr 1fr .8fr .8fr;align-items:center;gap:10px;padding:15px 20px}
+aside{background:#eaf0f5;color:#455d71;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+summary{cursor:pointer;list-style:none;border-top:1px solid #e3e9ef}summary:hover,details[open] summary{background:#f1f9f9}
+summary small{display:block;margin-top:5px}em{font:600 12px Arial,sans-serif;padding:6px 10px;border-radius:20px;background:#e8eff6;color:#375774}
+[data-state=confirmed] em{background:#ffebd9;color:#984107}[data-state=resolved] em{background:#d4f7e9;color:#046851}
+article{padding:8px 28px 22px;background:#fafcfe;overflow-wrap:anywhere}dl{display:grid;grid-template-columns:120px 1fr;gap:8px}dd{margin:0}dt{color:#506577}
+li{line-height:1.6;margin-bottom:9px}footer{margin:18px 0 40px;color:#526a7c}summary span,h1,p{overflow-wrap:anywhere}
+@media(max-width:740px){section{grid-template-columns:1fr 1fr}aside{display:none}summary{grid-template-columns:1fr 1fr;gap:14px}summary span:nth-child(2){grid-column:1/-1;grid-row:1}header small{display:none}}
+@media print{nav,button{display:none}details{break-inside:avoid}body{background:white}}
+</style></head><body>
+<header><div><b>VAPT<span>Forge</span></b><small>ASSESSMENT REPORT</small></div></header>
+<main><h1>$project</h1><p>$scope</p><section>$metrics</section>
+<div><nav><input type="search" placeholder="Search evidence and notes" aria-label="Search">
+<select aria-label="Source"><option value="">All sources</option>$sources</select>
+<select aria-label="Status"><option value="">All statuses</option><option>open</option><option>confirmed</option><option>dismissed</option><option>retest</option><option>resolved</option></select>
+<button>Expand all</button><output aria-live="polite"></output></nav>
+<aside><span>ID</span><span>Observation / Asset</span><span>Source</span><span>Severity</span><span>Status</span></aside>
+$cards</div><footer>Select an observation to read the evidence and review history. Summary totals cover the full workspace.</footer></main>
+<script>
+const rows = Array.from(document.querySelectorAll('details'));
+const [source,state] = document.querySelectorAll('select');
+const query = document.querySelector('input');
+const button = document.querySelector('button');
+function filterRows(){
+  let count=0;
+  for(const row of rows){
+    row.hidden = Boolean((source.value && source.value !== row.dataset.source) ||
+      (state.value && state.value !== row.dataset.state) ||
+      !row.textContent.toLowerCase().includes(query.value.toLowerCase().trim()));
+    if(!row.hidden) count++;
+  }
+  document.querySelector('output').textContent = count + ' shown';
+  button.textContent = rows.some(row=>!row.hidden && !row.open) ? 'Expand all' : 'Collapse all';
+}
+document.querySelector('nav').addEventListener('input',filterRows);
+button.onclick=()=>{
+  const expand=button.textContent==='Expand all';
+  rows.filter(row=>!row.hidden).forEach(row=>row.open=expand);
+  filterRows();
+};
+rows.forEach(row=>row.addEventListener('toggle',filterRows));
+filterRows();
+</script></body></html>

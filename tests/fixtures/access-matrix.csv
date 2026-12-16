@@ -1,0 +1,5 @@
+Actor,Owner,Action,Method,HTTP,Expected,Observed,Verdict
+"Student A","Student A","Read draft","GET","200","Allow","Allow","Matches"
+"Student B","Student A","Read draft","GET","200","Deny","Deny","Matches"
+"Coordinator","Student A","Edit answers","POST","200","Deny","Allow","Mismatch"
+"Coordinator","Student A","Set decision","POST","202","Allow","Pending","Pending"

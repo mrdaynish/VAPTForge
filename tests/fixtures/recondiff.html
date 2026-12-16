@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>ReconDiff | Assessment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1423;color:#edf5ff;font:16px system-ui}
+main{max-width:1190px;margin:auto;padding:42px 28px}header{border-top:4px solid #58e1cc;padding-top:22px}
+small,td:nth-child(5){color:#58e1cc;font-weight:650}
+small{letter-spacing:2px}h1{font-size:38px;margin:8px 0}p{color:#b2c4db;margin:0 0 25px}
+section{overflow:auto;border:1px solid #2a405a;border-radius:12px}
+table{border-collapse:collapse;width:100%;text-align:left;background:#101e31}
+th{background:#1c3048;color:#c6d8ef;font-size:13px}td,th{padding:15px 14px;border-bottom:1px solid #26374c}
+td{font:14px ui-monospace,monospace;white-space:nowrap}tr:hover{background:#1b3148}
+footer{font-size:14px;margin-top:20px;color:#a5b8d1}
+</style><main><header><small>NETWORK RETEST &nbsp; / &nbsp; 6 ROWS</small>
+<h1>ReconDiff</h1><p>2026-06-01 09:00 UTC → 2026-06-05 09:00 UTC</p></header>
+<section><table><thead><tr><th>Host</th><th>TCP</th><th>Baseline</th><th>Retest</th><th>Assessment</th></tr></thead><tbody><tr><td>192.0.2.10</td><td>22</td><td>open ssh</td><td>No explicit row</td><td>Not retested</td></tr><tr><td>192.0.2.10</td><td>80</td><td>open</td><td>closed</td><td>Now closed</td></tr><tr><td>192.0.2.10</td><td>443</td><td>open https</td><td>open https LabWeb</td><td>Service detail changed</td></tr><tr><td>192.0.2.10</td><td>8443</td><td>closed</td><td>open</td><td>Newly open</td></tr><tr><td>192.0.2.20</td><td>—</td><td>Present</td><td>Absent</td><td>Review host identity</td></tr><tr><td>192.0.2.21</td><td>—</td><td>Absent</td><td>Present</td><td>Review host identity</td></tr></tbody></table></section>
+<footer>Matches use exact IP addresses. Confirm host identity and vantage point before closing findings.</footer></main></html>

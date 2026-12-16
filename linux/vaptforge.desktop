@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=VAPTForge
+Comment=Review assessment evidence, track remediation and prepare reports
+Exec=vaptforge
+Icon=vaptforge
+Terminal=true
+Categories=Office;ProjectManagement;
+Keywords=Assessment;Security;Reports;VAPT;
+StartupNotify=false

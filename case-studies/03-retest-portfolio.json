@@ -1,0 +1,15 @@
+{
+  "title": "Anonymized assessment",
+  "classification": "Portfolio",
+  "brand": "VAPTForge",
+  "profile": "Portfolio",
+  "rows": [
+    {
+      "id": 1,
+      "title": "Reviewed finding 1",
+      "asset": "Asset 1",
+      "status": "Resolved",
+      "severity": "Medium"
+    }
+  ]
+}

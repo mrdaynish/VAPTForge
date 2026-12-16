@@ -1,0 +1,36 @@
+{
+  "title": "Anonymized assessment",
+  "classification": "Portfolio",
+  "brand": "VAPTForge",
+  "profile": "Portfolio",
+  "rows": [
+    {
+      "id": 1,
+      "title": "Reviewed finding 1",
+      "asset": "Asset 1",
+      "status": "Confirmed",
+      "severity": "High"
+    },
+    {
+      "id": 2,
+      "title": "Reviewed finding 2",
+      "asset": "Asset 2",
+      "status": "In progress",
+      "severity": "Medium"
+    },
+    {
+      "id": 3,
+      "title": "Reviewed finding 3",
+      "asset": "Asset 3",
+      "status": "Ready for retest",
+      "severity": "Medium"
+    },
+    {
+      "id": 4,
+      "title": "Reviewed finding 4",
+      "asset": "Asset 4",
+      "status": "Resolved",
+      "severity": "Low"
+    }
+  ]
+}
