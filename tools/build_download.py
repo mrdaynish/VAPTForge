@@ -136,9 +136,10 @@ def build():
             if path.is_file():
                 archive.write(path, path.relative_to(DIST))
     for path in (TARGET, SETUP):
-        path.with_suffix(path.suffix + ".sha256").write_text(
-            sha(path) + "  " + path.name + "\n"
-        )
+        with path.with_suffix(path.suffix + ".sha256").open(
+            "w", encoding="ascii", newline="\n"
+        ) as checksum:
+            checksum.write(sha(path) + "  " + path.name + "\n")
 
 
 if __name__ == "__main__":
