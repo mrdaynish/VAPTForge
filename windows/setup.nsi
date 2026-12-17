@@ -52,7 +52,7 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\VAPTForge.lnk"
   Delete "$DESKTOP\VAPTForge.lnk"
   DeleteRegKey HKCU "${KEY}"
-  !include "../dist/remove.nsh"
+  !include "remove.nsh"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
 SectionEnd

@@ -1,6 +1,7 @@
 """Local assessment rules. Import saved evidence only."""
 
 import base64, hashlib, io, json, re, sqlite3, secrets
+from contextlib import closing
 from datetime import date, datetime, timezone
 from pathlib import Path
 from cvss import CVSS3, CVSS4, CVSSError
@@ -520,7 +521,7 @@ def view(p):
 def migrate(path):
     """Read a local v3 database without writing to it."""
     out = {}
-    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA trusted_schema=OFF")
         for row in db.execute("select * from projects"):

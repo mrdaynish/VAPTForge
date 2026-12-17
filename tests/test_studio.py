@@ -1,11 +1,13 @@
 import base64
 import io
 import os
+import sqlite3
 import tempfile
 import time
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -275,6 +277,25 @@ class Studio(unittest.TestCase):
         v.expiry = time.monotonic() - 1
         v.expire()
         self.assertIsNone(v.key)
+
+    def test_migration_closes_legacy_database(self):
+        db = store.connect(self.path)
+        store.create(db, "Legacy", "Scope")
+        db.close()
+
+        connections = []
+        connect = sqlite3.connect
+
+        def tracked_connect(*args, **kwargs):
+            connection = connect(*args, **kwargs)
+            connections.append(connection)
+            return connection
+
+        with patch("vaptforge.assessment.sqlite3.connect", side_effect=tracked_connect):
+            self.assertIn("Legacy", a.migrate(self.path))
+
+        with self.assertRaises(sqlite3.ProgrammingError):
+            connections[0].cursor()
 
     def test_stale_and_rollback(self):
         self.init()

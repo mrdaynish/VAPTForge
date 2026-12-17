@@ -120,12 +120,16 @@ def build():
     )
     sign(exe)
     paths = sorted(APP.rglob("*"), reverse=True)
-    with (DIST / "remove.nsh").open("w", encoding="utf-8") as script:
-        for path in paths:
-            rel = str(path.relative_to(APP)).replace("/", "\\").replace("$", "$$")
-            verb = "Delete" if path.is_file() else "RMDir"
-            print(f'{verb} "$INSTDIR\\{rel}"', file=script)
-    run("makensis", "/V2" if os.name == "nt" else "-V2", "setup.nsi")
+    remove_script = WIN / "remove.nsh"
+    try:
+        with remove_script.open("w", encoding="utf-8") as script:
+            for path in paths:
+                rel = str(path.relative_to(APP)).replace("/", "\\").replace("$", "$$")
+                verb = "Delete" if path.is_file() else "RMDir"
+                print(f'{verb} "$INSTDIR\\{rel}"', file=script)
+        run("makensis", "/V2" if os.name == "nt" else "-V2", "setup.nsi")
+    finally:
+        remove_script.unlink(missing_ok=True)
     sign(SETUP)
     with ZipFile(TARGET, "w", ZIP_DEFLATED) as archive:
         for path in paths:
