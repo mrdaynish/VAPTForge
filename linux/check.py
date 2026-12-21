@@ -43,6 +43,8 @@ def check(env, *cmd, first=False):
                  evidence='Example evidence',asset='Sample',revision=2)
         data=json.loads(post('read',project='Shared vault'))
         assert data['workspace']['records'][0]['title']=='Test record'
+        assert "analytics" in data["workspace"]
+        assert json.loads(post("verify",project="Shared vault",revision=data["revision"]))["ok"]
         for fmt,magic in [('pdf',b'%PDF'),('docx',b'PK')]:
             assert post('export',project='Shared vault',profile='Internal',format=fmt,
                         revision=data['revision'],style='Marine').startswith(magic)

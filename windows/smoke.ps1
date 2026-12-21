@@ -25,6 +25,15 @@ function Test-VaptForgeDesktop([string]$path) {
         $headers['X-Session'] = $session.token
         $list = Invoke-RestMethod "$url/read" -Method Post -Headers $headers -Body '{}' -ContentType 'application/json'
         if (!$list.revision) { throw 'Vault check failed' }
+        if ($action -eq 'initialize') {
+            $create = @{ actor = 'CI'; name = 'QA'; scope = 'Offline'; revision = $list.revision } | ConvertTo-Json
+            Invoke-RestMethod "$url/create" -Method Post -Headers $headers -Body $create -ContentType 'application/json' | Out-Null
+            $list = Invoke-RestMethod "$url/read" -Method Post -Headers $headers -Body '{}' -ContentType 'application/json'
+        }
+        if ($list.workspace.name -ne 'QA' -or !$list.workspace.analytics) { throw 'Missing v5 workspace' }
+        $query = @{ project = 'QA'; revision = $list.revision } | ConvertTo-Json
+        $result = Invoke-RestMethod "$url/verify" -Method Post -Headers $headers -Body $query -ContentType 'application/json'
+        if (!$result.ok -or $result.entries -lt 1) { throw 'Integrity check failed' }
         $page = Invoke-WebRequest 'http://127.0.0.1:8765/'
         if ($page.Content -notmatch 'VAPTForge') { throw 'Dashboard unavailable' }
     } finally {

@@ -1,4 +1,6 @@
-# VAPTForge 4.0.0 • Linux x86-64
+# VAPTForge 5.0.0 • Linux x86-64
+
+**Upgrading from v4**  Make a separate encrypted backup and close all running instances. Version 5 retains the .vf4 vault format. Test with a copy and avoid editing it in v4 after upgrading. Open Integrity to check the activity chain. The first new event establishes a baseline for older history.
 
 Choose one installation method. The same local data directory is used by the Debian, AppImage and per-user editions. All include Python 3.12.16, the compiled dashboard and Python packages. No pip, Node.js, subscription or network download is needed to start the application. Use a 64-bit Intel/AMD Linux system with glibc 2.28 or newer and a modern browser. This preview is unsigned.
 
@@ -7,7 +9,7 @@ Choose one installation method. The same local data directory is used by the Deb
 From the folder containing the .deb file run the following.
 
 ```bash
-sudo apt install ./vaptforge_4.0.0_amd64.deb
+sudo apt install ./vaptforge_5.0.0_amd64.deb
 vaptforge
 ```
 
@@ -16,11 +18,11 @@ Launch from Applications or the terminal as your regular account. Keep the termi
 ## Portable AppImage
 
 ```bash
-chmod +x VAPTForge-4.0.0-x86_64.AppImage
-./VAPTForge-4.0.0-x86_64.AppImage
+chmod +x VAPTForge-5.0.0-x86_64.AppImage
+./VAPTForge-5.0.0-x86_64.AppImage
 ```
 
-Without FUSE, run `./VAPTForge-4.0.0-x86_64.AppImage --appimage-extract-and-run`. Allow space for temporary extraction. The directory must permit execution. Stop the app before moving or removing the AppImage.
+Without FUSE, run `./VAPTForge-5.0.0-x86_64.AppImage --appimage-extract-and-run`. Allow space for temporary extraction. The directory must permit execution. Stop the app before moving or removing the AppImage.
 
 ## Per-user installation without sudo
 

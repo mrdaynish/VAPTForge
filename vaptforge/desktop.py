@@ -27,7 +27,7 @@ def main():
             return 1
         url = "http://127.0.0.1:8765"
         print(
-            f"VAPTForge 4.0   |   {url}\nData: {path}\nKeep this window open. Press Ctrl+C to stop.",
+            f"VAPTForge 5.0   |   {url}\nData: {path}\nKeep this window open. Press Ctrl+C to stop.",
             flush=True,
         )
         app = application(path, None if "--no-browser" in sys.argv else url)

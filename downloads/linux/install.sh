@@ -8,9 +8,9 @@ case "${HOME:-}" in /*) ;; *) fail "HOME must be absolute.";; esac
 case "$HOME" in *[!a-zA-Z0-9_./\ -]*) fail "Unsupported characters in HOME for desktop shortcut. Use the Debian package instead.";; esac
 for tool in sha256sum dpkg-deb; do command -v "$tool" >/dev/null || fail "$tool is required."; done
 dir=$(dirname "$(readlink -f "$0")")
-file=${1:-"$dir/vaptforge_4.0.0_amd64.deb"}
-[ -f "$file" ] || fail "Place vaptforge_4.0.0_amd64.deb beside install.sh or pass its path."
-expected='63aafd027b4673ec42f1de2df6d6e964e31a7c4a6abe20613fe5b422c3b7ed93'
+file=${1:-"$dir/vaptforge_5.0.0_amd64.deb"}
+[ -f "$file" ] || fail "Place vaptforge_5.0.0_amd64.deb beside install.sh or pass its path."
+expected='be6100113d70b321a13e66a0acdcf8b3f1c9ca85bda0f03ad773f3b76a664dc5'
 actual=$(sha256sum < "$file")
 [ "${actual%% *}" = "$expected" ] || fail "Debian package checksum mismatch."
 base="$HOME/.local/lib/vaptforge"

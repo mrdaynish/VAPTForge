@@ -37,10 +37,12 @@ import "./app.css";
 import "./studio.css";
 import "./polish.css";
 import "./spacing.css";
+import "./review.css";
 
 const sections = {
   Workspace: {
     Overview: LayoutDashboard,
+    Insights: ChartPie,
     Engagement: FolderKanban,
     Assets: Boxes,
     Methodology: ListChecks,
@@ -56,6 +58,7 @@ const sections = {
     Remediation: Columns3,
     Retesting: RefreshCw,
     Reports: FileDown,
+    Integrity: ShieldCheck,
     "Activity log": History,
   },
 };
@@ -277,6 +280,7 @@ function App() {
           Object.entries(d).filter(([, v]) => typeof v === "string"),
         );
       const result = await call(kind, d);
+      if(kind==="revoke") await loadStatus();
       await load(result.project);
       close();
       if (["create", "archive", "delete"].includes(kind)) go("Overview");
@@ -317,7 +321,7 @@ function App() {
     busy,
     f,
     filter,
-    download: output,
+    revision:state.revision, downloadFile:download, download: output,
   };
   const props = { p, auth, save, call, busy, seed: s };
   return (
@@ -506,7 +510,7 @@ function App() {
             "asset",
             "settings",
             "check",
-            "template",
+            "template","advisory","compare","revoke",
             "backup",
             "delete",
           ].includes(k) && <Editor {...props} kind={k} />}
@@ -518,7 +522,7 @@ function App() {
             <>
               <h2>Settings</h2>
               <p>
-                VAPTForge 4.0 · {auth.actor} · Automatic lock after{" "}
+                VAPTForge 5.0 · {auth.actor} · Automatic lock after{" "}
                 {state.minutes} minutes
               </p>
               <div className="row">
@@ -540,6 +544,7 @@ function App() {
                 <p>{info?.recovery ? "Recovery key configured. Keep it separate from this device." : "Create a recovery key before you need it."}</p>
                 <div className="row">
                   <button onClick={()=>open("issue")}><ShieldCheck/>{info?.recovery?"Replace recovery key":"Set up recovery"}</button>
+                  {info?.recovery && <button onClick={()=>open("revoke")}>Disable recovery</button>}
                   <button onClick={()=>open("change")}><Lock/>Change passphrase</button>
                 </div>
               </section>

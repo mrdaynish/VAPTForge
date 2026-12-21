@@ -1,4 +1,6 @@
-# VAPTForge 4.0.0 • Windows x64 release candidate
+# VAPTForge 5.0.0 • Windows x64 release candidate
+
+**Upgrading from v4**  Make a separate encrypted backup and close all running instances. Version 5 retains the .vf4 vault format. Test with a copy and avoid editing it in v4 after upgrading. Open Integrity to check the activity chain. The first new event establishes a baseline for older history.
 
 Mohammad Danish · [GitHub](https://github.com/mrdaynish) · [LinkedIn](https://www.linkedin.com/in/mrdaynish)
 

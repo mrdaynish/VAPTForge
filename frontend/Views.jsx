@@ -39,6 +39,12 @@ export const hues = {
   Info: "#52dcba",
   Unrated: "#9288c1",
 };
+import {Insights,Integrity,Coverage} from "./Review";
+const searchText = new WeakMap();
+function searchable(r){
+  if(!searchText.has(r)) searchText.set(r,(code(r.id)+" "+JSON.stringify(r)).toLowerCase());
+  return searchText.get(r)
+}
 export const current = (p) =>
   p.records.filter((r) => !r.merged && r.kind === "Finding");
 export const late = (r) =>
@@ -420,7 +426,7 @@ export function filtered(p, auth, f) {
     (r) =>
       !r.merged &&
       (f.group === "Duplicates" ? r.possible : r.kind === "Finding") &&
-      (!f.group ||
+      (!f.unowned || !r.owner) && (!f.group ||
         f.group === "All" ||
         f.group === "Duplicates" ||
         (f.group === "Active" && auth.active.includes(r.status)) ||
@@ -432,13 +438,13 @@ export function filtered(p, auth, f) {
         (k) => !f[k] || f[k] === "All" || f[k] === r[k],
       ) &&
       (!f.q ||
-        (code(r.id) + " " + JSON.stringify(r))
-          .toLowerCase()
+        searchable(r)
           .includes(f.q.toLowerCase())),
   );
 }
 export function Findings({ p, auth, open, f, filter, go, save }) {
-  const rows = filtered(p, auth, f);
+  const query=React.useDeferredValue(f.q);
+  const rows = filtered(p, auth, {...f,q:query});
   const [expanded, expand] = useState(false);
   const applied = Object.entries(f).filter(([key,value])=> key!=="q" && value && value!=="All");
   const list = (k) => [
@@ -809,6 +815,8 @@ export function View(ctx) {
       {!arr.length && <div className="none">Nothing to display yet.</div>}
     </>
   );
+  if(page==="Insights") return <Insights {...ctx}/>;
+  if(page==="Integrity") return <Integrity {...ctx}/>;
   if (page === "Overview") return <Home {...ctx} />;
   if (page === "Findings") return <Findings {...ctx} />;
   if (page === "Reports") return <Reports {...ctx} />;
@@ -907,6 +915,7 @@ export function View(ctx) {
           action="Add check"
           click={() => open("check")}
         />
+        <Coverage p={p}/>
         {Object.entries(groups(p, auth)).map(([g, tasks]) => (
           <div key={g} className="box slab">
             <h3>{g}</h3>
@@ -917,7 +926,7 @@ export function View(ctx) {
                 onClick={() => open("check", { name, ...p.checks[name] })}
               >
                 <ListChecks />
-                {name}
+                <span>{name} {p.checks[name]?.owner} {p.checks[name]?.due} {p.checks[name]?.recordId && code(p.checks[name].recordId)}</span>
                 <Status value={p.checks[name]?.state || "Pending"} />
                 <ChevronRight />
               </button>
@@ -934,7 +943,8 @@ export function View(ctx) {
           action="New template"
           click={() => open("template")}
         />
-        {cards([...p.templates, ...auth.templates], (t, i) => (
+        <input type="search" aria-label="Search templates" placeholder="Search by title, category or CWE" value={q} onChange={e=>search(e.target.value)}/>
+        {cards([...p.templates, ...auth.templates].filter(t=>Object.values(t).join(" ").toLowerCase().includes(q.toLowerCase())), (t, i) => (
           <div key={i} className="box templateCard">
             <div className="templateHeading">
               <small className="eyebrow">{t.cwe || t.category || "Workspace template"}</small>
@@ -960,7 +970,7 @@ export function View(ctx) {
   if (page === "Advisories") {
     const links = rows.flatMap((r) =>
       r.advisories.map((a) => ({ ...a, id: r.id })),
-    );
+    ).filter(a=>(!target||!a.decision||a.decision.stale||a.decision.verdict==="Needs review")&&[a.code,a.title,a.vendorProject,a.product].join(" ").toLowerCase().includes(q.toLowerCase()));
     return (
       <>
         <Summary
@@ -978,11 +988,16 @@ export function View(ctx) {
             separately.
           </p>
         </Summary>
+        {p.catalogInfo&&<details className="box vfCard"><summary>{p.catalogInfo.filename} · {p.catalogInfo.loaded}</summary><code>{p.catalogInfo.sha256}</code></details>}
+        <div className="row"><input type="search" aria-label="Search advisories" placeholder="CVE, product or vendor" value={q} onChange={e=>search(e.target.value)}/><button aria-pressed={!!target} onClick={()=>pick(target?"":"pending")}>{target?"Show all":"Needs review only"}</button></div>
         {cards(links, (a, i) => (
           <div className="box" key={i}>
             <h3>{a.code}</h3>
             <p>{a.title || "No local match"}</p>
+            <p>{[a.vendorProject,a.product,a.score!=null&&"CVSS "+a.score,a.dateAdded&&"Added "+a.dateAdded,a.dueDate&&"Catalog deadline "+a.dueDate,a.knownRansomwareCampaignUse&&"Ransomware use · "+a.knownRansomwareCampaignUse].filter(Boolean).join(" · ")}</p>
             <p>{a.action}</p>
+            {a.decision&&<p><strong>{a.decision.stale?"Recheck · context changed":a.decision.verdict}</strong> · {a.decision.actor} · {a.decision.at}<br/>{a.decision.note}</p>}
+            <button onClick={()=>open("advisory",{id:a.id,code:a.code,verdict:a.decision?.stale?"Needs review":a.decision?.verdict||"Needs review",note:a.decision?.note||""})}>Review applicability</button>
             <button onClick={() => open("finding", p.records[a.id - 1])}>
               {code(a.id)} <ChevronRight />
             </button>

@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from cvss import CVSS3, CVSS4, CVSSError
 from PIL import Image
-from . import store, intelligence
+from . import store, intelligence, review
 from .importers import parse
 
 FLOW = {
@@ -92,6 +92,66 @@ TEMPLATES = [
         "Classify the disclosed data before assigning severity.",
     ),
 ]
+
+
+TEMPLATES.extend(
+    [
+        (
+            "Excessive file permissions",
+            "Access control",
+            "CWE-732",
+            "A resource grants broader access than the approved role policy.",
+            "Unrelated accounts may read or change protected data.",
+            "Apply least privilege and review inherited permissions.",
+            "Compare the approved access matrix with effective permissions.",
+        ),
+        (
+            "Secrets stored in clear text",
+            "Data protection",
+            "CWE-312",
+            "A sensitive value is stored without appropriate protection.",
+            "Anyone with read access may recover the value.",
+            "Move secrets into managed storage and rotate exposed credentials.",
+            "Record the location and access boundary without copying secrets.",
+        ),
+        (
+            "Missing security event records",
+            "Monitoring",
+            "CWE-778",
+            "Required events are absent from retained audit records.",
+            "Responders may be unable to reconstruct an incident.",
+            "Record the event, outcome, time and actor without sensitive content.",
+            "Check log coverage and retention for the affected operation.",
+        ),
+        (
+            "Overly detailed errors",
+            "Information exposure",
+            "CWE-209",
+            "An error includes internal details beyond the intended audience.",
+            "Internal data may be disclosed to users.",
+            "Return a reference ID and retain details in protected logs.",
+            "Document the audience and redact any private values.",
+        ),
+        (
+            "Incomplete data removal",
+            "Privacy",
+            "CWE-459",
+            "Temporary data remains after its intended use.",
+            "Retained files may expose information after a session ends.",
+            "Define cleanup on success and failure and enforce retention limits.",
+            "Review data lifetime and access permissions.",
+        ),
+        (
+            "Missing integrity verification",
+            "Software updates",
+            "CWE-353",
+            "The delivery process lacks a required integrity check.",
+            "Unapproved changes could reach downstream users.",
+            "Verify authenticated release metadata before accepting updates.",
+            "Confirm trust anchors and handling of failed verification.",
+        ),
+    ]
+)
 
 
 def templates():
@@ -181,14 +241,14 @@ def audit(p, who, event, target, before, after):
         for k in sorted(set(before) | set(after))
         if before.get(k) != after.get(k)
     }
-    p["log"].append(
-        dict(at=now(), actor=who, event=event, target=target, changes=delta)
+    review.append(
+        p, dict(at=now(), actor=who, event=event, target=target, changes=delta)
     )
 
 
 def key(r):
     norm = lambda s: " ".join(s.casefold().split())
-    return tuple(norm(r[k]) for k in ("title", "asset"))
+    return norm(r["title"]), r["asset"].strip(), r["kind"]
 
 
 def add(p, title, asset, evidence, source="Manual", kind="Finding"):
@@ -230,29 +290,46 @@ def import_file(p, d, who):
     if h in [a["hash"] for a in p["imports"]]:
         return "Already imported. No changes."
     if d.get("catalog"):
-        with sqlite3.connect(":memory:") as db:
+        with closing(sqlite3.connect(":memory:")) as db:
             db.executescript(store.SCHEMA)
             db.row_factory = sqlite3.Row
             n = intelligence.load_catalog(db, p["name"], raw)
             p["catalog"] = {
                 r["code"]: dict(r) for r in db.execute("select * from catalog")
             }
+        for item in json.loads(raw.decode("utf-8-sig"))["vulnerabilities"]:
+            row = p["catalog"][item["cveID"].upper()]
+            for k in (
+                "vendorProject",
+                "product",
+                "dateAdded",
+                "dueDate",
+                "knownRansomwareCampaignUse",
+            ):
+                if item.get(k):
+                    row[k] = text(item[k], 250)
+        p["catalogInfo"] = dict(filename=filename, loaded=stamp, sha256=h)
         audit(p, who, "Loaded catalog", filename, {}, dict(entries=n, hash=h))
         return f"Loaded {n} advisory entries"
     index = {}
+    exact = {}
     for r in p["records"]:
+        exact.setdefault((key(r), r["source"], r["evidence"]), r)
         index.setdefault(key(r), []).append(r)
     new = matched = 0
     for src, title, asset, ev in parse(raw, Path(filename).suffix.lower()):
         store.validate([src, title, asset])
         evidence = json.dumps(ev, ensure_ascii=False, sort_keys=True, indent=2)
         require(len(evidence) <= 50000, "Large evidence row. Reduce the report first.")
-        temp = dict(title=title, asset=asset)
-        candidates = index.setdefault(key(temp), [])
-        r = next(
-            (x for x in candidates if x["evidence"] == evidence and x["source"] == src),
-            None,
+        inventory = src == "Nmap" or (
+            src == "AccessMatrix" and ev["Verdict"] == "Matches"
         )
+        temp = dict(
+            title=title, asset=asset, kind="Inventory" if inventory else "Finding"
+        )
+        candidates = index.setdefault(key(temp), [])
+        signature = (key(temp), src, evidence)
+        r = exact.get(signature)
         if r:
             matched += 1
             if r.get("merged"):
@@ -261,14 +338,12 @@ def import_file(p, d, who):
             if r["status"] in ("Resolved", "False positive", "Risk accepted"):
                 r["recurring"] = True
         else:
-            inventory = src == "Nmap" or (
-                src == "AccessMatrix" and ev["Verdict"] == "Matches"
-            )
             r = add(
                 p, title, asset, evidence, src, "Inventory" if inventory else "Finding"
             )
             if candidates:
                 r["possible"] = candidates[0].get("merged", candidates[0]["id"])
+            exact[signature] = r
             candidates.append(r)
             new += 1
         r["sightings"].append(dict(at=stamp, filename=filename, hash=h))
@@ -401,6 +476,18 @@ META = "scope client assessor type start end exclusions authorization limitation
 
 
 def change(p, action, d, who):
+    if action in ("compare", "advisory"):
+        return review.act(p, action, d, who)
+    if action == "rebuildMatches":
+        count = 0
+        for r in p["records"]:
+            if r.get("possible"):
+                main = record(p, r["possible"])
+                if key(main) != key(r) or r["kind"] != main["kind"]:
+                    r.pop("possible")
+                    count += 1
+        audit(p, who, "Cleared stale matches", "Queue", {}, {"count": count})
+        return f"{count} stale links removed"
     if action == "edit":
         return edit(p, d, who)
     if action == "import":
@@ -409,8 +496,16 @@ def change(p, action, d, who):
         r = record(p, d["id"])
         require(r.get("possible") and not r.get("merged"), "No pending match.")
         link = r.pop("possible")
+        require(type(d.get("merge")) is bool, "Choose a decision.")
+        if not d["merge"]:
+            r.setdefault("distinct", {})[str(link)] = "Kept separate"
         if d.get("merge"):
             main = record(p, link)
+            require(
+                r["asset"].strip() == main["asset"].strip()
+                and r["kind"] == main["kind"],
+                "Asset and record type must match.",
+            )
             require(not main.get("merged"), "Review the primary finding first.")
             r["merged"] = link
             main["last"] = max(main["last"], r["last"])
@@ -442,7 +537,16 @@ def change(p, action, d, who):
         p["assets"][data["name"]] = data
     elif action == "check":
         name = text(d["name"], 160)
-        data = fields(d, "state note reference")
+        require(name, "Name the assessment item.")
+        data = fields(d, "state note reference owner due")
+        if data.get("due"):
+            date.fromisoformat(data["due"])
+        if d.get("recordId"):
+            linked = record(p, int(d["recordId"]))
+            require(
+                linked["kind"] == "Finding", "Select a finding, not an inventory item."
+            )
+            data["recordId"] = linked.get("merged", linked["id"])
         require(
             data.get("state") in ("Completed", "Pending", "Blocked", "Not applicable"),
             "Choose a coverage status.",
@@ -503,15 +607,22 @@ def view(p):
         k: {a: b for a, b in f.items() if a != "data"} for k, f in p["files"].items()
     }
     public["records"] = []
+    public["coverage"] = review.coverage(p)
+    public["related"] = review.related(p["records"])
+    public["analytics"] = review.summary(
+        [r for r in p["records"] if not r.get("merged") and r["kind"] == "Finding"]
+    )
     for r in p["records"]:
-        codes = set(
-            intelligence.CVE.findall((r["title"] + " " + r["evidence"]).upper())
-        )
+        codes = review.codes(r)
         public["records"].append(
             {
                 **r,
                 "advisories": [
-                    p["catalog"].get(c, dict(code=c)) for c in sorted(codes)
+                    dict(
+                        p["catalog"].get(c, dict(code=c)),
+                        decision=review.decision(r, c, p),
+                    )
+                    for c in codes
                 ],
             }
         )

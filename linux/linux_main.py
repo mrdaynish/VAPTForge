@@ -17,7 +17,7 @@ def data_path():
 
 def main():
     parser = argparse.ArgumentParser(prog="vaptforge", description="VAPTForge local assessment dashboard")
-    parser.add_argument("--version", action="version", version="VAPTForge 4.0.0 (Linux x86_64)")
+    parser.add_argument("--version", action="version", version="VAPTForge 5.0.0 (Linux x86_64)")
     parser.add_argument("--no-browser", action="store_true", help="Use the printed URL without opening a browser")
     parser.add_argument("--data-path", action="store_true", help="Print the vault location and exit")
     args = parser.parse_args()
@@ -39,7 +39,7 @@ def main():
         if not os.access(path.parent, os.W_OK):
             print("Vault directory is not writable:", path.parent, file=sys.stderr)
             return 1
-        print(f"VAPTForge 4.0 • {url}\nVault: {path}\nKeep this window open. Press Ctrl+C to stop.", flush=True)
+        print(f"VAPTForge 5.0 • {url}\nVault: {path}\nKeep this window open. Press Ctrl+C to stop.", flush=True)
         app = application(path, None if args.no_browser else url)
         server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=8765,
                                 access_log=False, log_level="warning", workers=1))

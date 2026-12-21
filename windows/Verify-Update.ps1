@@ -4,7 +4,7 @@ param(
     [Parameter(Mandatory)][string] $Installer,
     [Parameter(Mandatory)][ValidatePattern('^[a-fA-F0-9]{64}$')][string] $ExpectedSha256,
     [Parameter(Mandatory)][ValidatePattern('^[a-fA-F0-9]{64}$')][string] $SignerCertificateSha256,
-    [version] $InstalledVersion = '4.0.0.0'
+    [version] $InstalledVersion = '5.0.0.0'
 )
 $ErrorActionPreference = 'Stop'
 $file = Get-Item -LiteralPath $Installer

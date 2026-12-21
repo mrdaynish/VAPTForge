@@ -1,4 +1,4 @@
-"""Local v4 service. The old SQLite API is never mounted here."""
+"""Local v5 service. The old SQLite API is never mounted here."""
 
 import asyncio, base64, copy, json, secrets, sqlite3, time, webbrowser
 from contextlib import asynccontextmanager
@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import Response, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from . import assessment as a
+from . import assessment as a, review
 from .delivery import export
 from .vault import Vault, MAX, seal, unseal, derive, check_new
 
@@ -16,6 +16,8 @@ from .vault import Vault, MAX, seal, unseal, derive, check_new
 def application(path, browser_url=None):
     legacy = Path(path).with_suffix(".sqlite3")
     v = Vault(Path(path).with_suffix(".vf4"))
+
+    failures = {}
 
     @asynccontextmanager
     async def lifespan(app):
@@ -59,15 +61,21 @@ def application(path, browser_url=None):
     def health():
         return {
             "ok": True,
+            "version": "5.0.0",
             "database": "sealed" if v.path.exists() else "uninitialized",
         }
 
     @app.get("/api/status")
     def status():
-        return {"exists": v.path.exists(), "legacy": legacy.exists(), "recovery": v.recovery_enabled()}
+        return {
+            "exists": v.path.exists(),
+            "legacy": legacy.exists(),
+            "recovery": v.recovery_enabled(),
+        }
 
     @app.post("/api/{action}")
     async def api(action: str, req: Request):
+        throttle = None
         try:
             body = bytearray()
             async for part in req.stream():
@@ -79,10 +87,26 @@ def application(path, browser_url=None):
             d = json.loads(body)
             a.require(isinstance(d, dict), "Invalid request.")
             v.expire()
+            if action in ("unlock", "recover", "restore", "change", "issue", "revoke"):
+                throttle = action
+                stamp = time.monotonic()
+                failures[action] = [
+                    t for t in failures.get(action, []) if t > stamp - 60
+                ]
+                if len(failures[action]) >= 5:
+                    delay = max(1, int(failures[action][0] + 61 - stamp))
+                    return JSONResponse(
+                        {
+                            "detail": f"Too many failed attempts. Retry in {delay} seconds."
+                        },
+                        429,
+                        headers={"Retry-After": str(delay)},
+                    )
             if action == "recover":
                 a.require(d["password"] == d["confirm"], "Passphrases do not match.")
-                a.require(isinstance(d.get("recovery"),str), "Enter the recovery key.")
+                a.require(isinstance(d.get("recovery"), str), "Enter the recovery key.")
                 v.replace_secret(d["password"], recovery=d["recovery"])
+                failures.clear()
                 return {}
             if action in ("unlock", "initialize", "restore"):
                 if action != "unlock":
@@ -95,6 +119,7 @@ def application(path, browser_url=None):
                     legacy if d.get("legacy") and legacy.is_file() else None,
                     a.decode(d["data"], MAX + 48) if action == "restore" else None,
                 )
+                failures.clear()
                 return dict(
                     token=v.token,
                     flow=a.FLOW,
@@ -139,10 +164,13 @@ def application(path, browser_url=None):
                 "Data changed. Refresh before continuing.",
             )
             if action == "issue":
-                return {"secret": v.issue(d["current"])}
+                result = v.issue(d["current"])
+                failures.pop(action, None)
+                return {"secret": result}
             if action == "change":
                 a.require(d["password"] == d["confirm"], "Passphrases do not match.")
                 v.replace_secret(d["password"], current=d["current"])
+                failures.clear()
                 return {}
             if action == "backup":
                 check_new(d["password"])
@@ -152,6 +180,13 @@ def application(path, browser_url=None):
                 )
                 raw = seal(data, derive(d["password"], salt), salt)
                 return Response(raw, media_type="application/octet-stream")
+            if action == "verify":
+                a.require(current is not None, "Select a workspace.")
+                return review.manifest(current, data["revision"])
+            if action == "revoke":
+                v.revoke(d["current"])
+                failures.pop(action, None)
+                return {"message": "Recovery disabled", "project": name}
             if action == "export":
                 return Response(
                     export(
@@ -169,8 +204,11 @@ def application(path, browser_url=None):
                 raw = base64.b64decode(f["data"])
                 a.require(a.digest(raw) == f["hash"], "Integrity check failed.")
                 return Response(raw, media_type="image/png")
-            working = copy.deepcopy(data)
-            ps = working["projects"]
+            # Only the selected engagement can be mutated in a transaction.
+            ps = projects.copy()
+            working = {**data, "projects": ps}
+            if current and action not in ("settings", "create", "delete"):
+                ps[name] = copy.deepcopy(current)
             message = "Saved"
             who = a.text(d.get("actor", ""), 120)
             a.require(who, "Enter your reviewer name.")
@@ -215,6 +253,8 @@ def application(path, browser_url=None):
                 400,
             )
         except ValueError as exc:
+            if throttle:
+                failures[throttle].append(time.monotonic())
             return JSONResponse({"detail": str(exc)[:260]}, 400)
         except (OSError, sqlite3.DatabaseError):
             return JSONResponse(

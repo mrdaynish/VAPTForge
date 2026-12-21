@@ -2,6 +2,28 @@
 
 import json, os, tempfile, secrets, time, hashlib
 from pathlib import Path
+from contextlib import contextmanager
+
+
+@contextmanager
+def write_guard(path):
+    # Lock a stable sibling while checking revision and replacing the file.
+    with path.with_suffix(".vf4.lock").open("a+b") as f:
+        f.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise ValueError("Another process is saving. Retry shortly.") from None
+        yield
+
+
 from Crypto.Cipher import AES
 from .assessment import require, migrate, digest
 
@@ -10,12 +32,17 @@ MAX = 64000000
 
 
 def check_new(password):
-    require(isinstance(password, str) and 8 <= len(password) <= 256
-            and any(c.isupper() for c in password)
-            and any(c.islower() for c in password)
-            and any(c.isdecimal() for c in password)
-            and any(c.isprintable() and not c.isspace() and not c.isalnum() for c in password),
-            "Use 8–256 characters with uppercase, lowercase, a number and a symbol.")
+    require(
+        isinstance(password, str)
+        and 8 <= len(password) <= 256
+        and any(c.isupper() for c in password)
+        and any(c.islower() for c in password)
+        and any(c.isdecimal() for c in password)
+        and any(
+            c.isprintable() and not c.isspace() and not c.isalnum() for c in password
+        ),
+        "Use 8–256 characters with uppercase, lowercase, a number and a symbol.",
+    )
 
 
 def derive(password, salt):
@@ -127,11 +154,26 @@ class Vault:
             return False
 
     def verify_current(self, current):
-        require(self.key is not None and secrets.compare_digest(
-            derive(current, self.salt), self.key), "Incorrect current passphrase.")
-        require(digest(self.path.read_bytes()) == self.hash, "Vault changed. Lock and reopen.")
+        require(
+            self.key is not None
+            and secrets.compare_digest(derive(current, self.salt), self.key),
+            "Incorrect current passphrase.",
+        )
+        require(
+            digest(self.path.read_bytes()) == self.hash,
+            "Vault changed. Lock and reopen.",
+        )
+
+    def revoke(self, current):
+        with write_guard(self.path):
+            self.verify_current(current)
+            self.envelope.unlink(missing_ok=True)
 
     def issue(self, current):
+        with write_guard(self.path):
+            return self._issue(current)
+
+    def _issue(self, current):
         self.verify_current(current)
         # The separate random recovery secret never goes into the vault or its envelope.
         secret = secrets.token_bytes(32)
@@ -151,14 +193,19 @@ class Vault:
         finally:
             temp.unlink(missing_ok=True)
         raw = secret.hex().upper()
-        return "-".join(raw[i:i+8] for i in range(0,64,8))
+        return "-".join(raw[i : i + 8] for i in range(0, 64, 8))
 
     def replace_secret(self, password, *, recovery=None, current=None):
         check_new(password)
         blob = self.path.read_bytes()
         if recovery is not None:
             message = "Invalid recovery key or recovery unavailable for this vault."
-            require(isinstance(recovery, str) and len(recovery) <= 160 and self.recovery_enabled(), message)
+            require(
+                isinstance(recovery, str)
+                and len(recovery) <= 160
+                and self.recovery_enabled(),
+                message,
+            )
             with self.envelope.open("rb") as f:
                 slot = f.read(81)
             try:
@@ -173,22 +220,36 @@ class Vault:
             self.verify_current(current)
             key = self.key
         data, _, salt = decrypt(blob, key)
-        require(not secrets.compare_digest(derive(password, salt),key),
-                "Choose a different passphrase.")
+        require(
+            not secrets.compare_digest(derive(password, salt), key),
+            "Choose a different passphrase.",
+        )
         # Re-encrypt with a new salt. Old envelopes cannot open this version.
         fresh = Vault(self.path)
         fresh.hash = digest(blob)
         fresh.salt = os.urandom(16)
         fresh.key = derive(password, fresh.salt)
-        fresh.commit(data)
-        self.lock()
-        try:
-            self.envelope.unlink(missing_ok=True)
-        except OSError:
-            pass  # A leftover wrapped key is bound to the previous salt.
+        with write_guard(self.path):
+            if recovery is not None:
+                require(
+                    self.recovery_enabled()
+                    and secrets.compare_digest(self.envelope.read_bytes(), slot),
+                    message,
+                )
+            fresh._commit(data)
+            self.lock()
+            try:
+                self.envelope.unlink(missing_ok=True)
+            except OSError:
+                pass  # A leftover wrapped key is bound to the previous salt.
 
     def commit(self, data, new=False):
-        data["revision"] += 1
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with write_guard(self.path):
+            self._commit(data, new)
+
+    def _commit(self, data, new=False):
+        data = {**data, "revision": data["revision"] + 1}
         blob = seal(data, self.key, self.salt)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=self.path.parent, delete=False) as f:

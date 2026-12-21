@@ -6,7 +6,7 @@ import sys
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import sleep
+from wait_ready import wait_ready
 from playwright.sync_api import sync_playwright
 from PIL import Image
 
@@ -36,7 +36,7 @@ def verify():
             )
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
-            sleep(1)
+            wait_ready(server,8964)
             page.goto("http://127.0.0.1:8964")
 
             def button(name):
@@ -52,6 +52,8 @@ def verify():
             page.locator("aside").wait_for()
             for name in [
                 "Engagement",
+                "Insights",
+                "Integrity",
                 "Assets",
                 "Methodology",
                 "Findings",
@@ -68,6 +70,12 @@ def verify():
                     "button", name=name, exact=True
                 ).click()
                 page.locator("h1").get_by_text(name, exact=True).wait_for()
+                if name == "Integrity":
+                    button("Verify workspace")
+                    page.get_by_text("Checks passed",exact=True).wait_for()
+                    with page.expect_download() as manifest:
+                        button("Download manifest")
+                    assert b'"ok": true' in manifest.value.path().read_bytes()
                 if name == "Reports":
                     with page.expect_download() as dl:
                         button("Export PDF")
@@ -98,6 +106,8 @@ def verify():
             page.set_viewport_size({"width": 390, "height": 844})
             for name in [
                 "Overview",
+                "Insights",
+                "Integrity",
                 "Findings",
                 "Evidence",
                 "Reports",

@@ -26,7 +26,7 @@ int wmain(int argc, wchar_t **argv) {
     if(!dll) return failure();
     PythonMain run=(PythonMain)GetProcAddress(dll,"Py_Main");
     if(!run) return failure();
-    SetConsoleTitleW(L"VAPTForge 4.0 | Local workspace");
+    SetConsoleTitleW(L"VAPTForge 5.0 | Local workspace");
     wchar_t *args[]={argv[0],L"-I",L"-B",L"-m",L"vaptforge.desktop",L"--no-browser",NULL};
     int quiet=argc==2 && !wcscmp(argv[1],L"--no-browser");
     int result=run(quiet?6:5,args);

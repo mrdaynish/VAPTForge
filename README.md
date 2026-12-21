@@ -4,11 +4,19 @@
 
 Review saved assessment results, attach evidence, assign fixes and record what happened during retesting. VAPTForge runs on your computer and opens in your browser. It works with existing reports and manual observations. It does not scan targets or run exploits.
 
-**4.0.0 release candidate** · Windows and Linux x64 · Single user · [MIT license](LICENSE)
+**5.0.0 release candidate** · Windows and Linux x64 · Single user · [MIT license](LICENSE)
 
 [Download](#download) · [Quick start](#quick-start) · [User guide](USER_GUIDE.md) · [Offline guide (ZIP)](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/docs/VAPTForge-Guide.zip) · [Sample PDF](case-studies/01-portal.pdf)
 
 ![VAPTForge dashboard showing seven fictional student portal findings, their severity and the action queue](docs/overview.png)
+
+## Version 5 at a glance
+
+Start in **Insights** to see who owns overdue fixes. Compare possible duplicates, document CVE applicability and link methodology checks to findings. Run **Integrity** before delivery, save the manifest separately and export an executive report.
+
+**Upgrading from v4?** Back up your vault and close v4 first. V5 retains the `.vf4` file format. [Read the migration steps and review workflow](USER_GUIDE.md#upgrade-from-vaptforge-4). These builds are unsigned release candidates.
+
+[View the sample executive PDF](case-studies/05-executive.pdf) · [See Insights](docs/insights.png)
 
 ## Download
 
@@ -18,8 +26,8 @@ Choose one package. Each includes Python and the dashboard.
 | --- | --- | --- |
 | Windows x64 | [Setup wizard](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/VAPTForge-Setup-x64.exe) | Run the installer, then open **VAPTForge** from Start. |
 | Windows x64, portable | [Portable ZIP](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/VAPTForge-Windows.zip) | Extract the entire folder and open `VAPTForge.exe`. |
-| Debian-based Linux x64 | [DEB package](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/linux/vaptforge_4.0.0_amd64.deb) | Run the apt commands below. |
-| Linux x64, portable | [AppImage](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/linux/VAPTForge-4.0.0-x86_64.AppImage) | Make the file executable and run it. |
+| Debian-based Linux x64 | [DEB package](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/linux/vaptforge_5.0.0_amd64.deb) | Run the apt commands below. |
+| Linux x64, portable | [AppImage](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/linux/VAPTForge-5.0.0-x86_64.AppImage) | Make the file executable and run it. |
 
 **Verify your download** · [Setup SHA-256](downloads/VAPTForge-Setup-x64.exe.sha256) · [Portable ZIP SHA-256](downloads/VAPTForge-Windows.zip.sha256) · [Linux SHA-256](downloads/linux/SHA256SUMS) · [Verification steps](USER_GUIDE.md#installation)
 
@@ -34,15 +42,15 @@ Use an Intel or AMD x64 computer with glibc 2.28 or later. Open a terminal in th
 **Debian, Kali or Ubuntu with apt**
 
 ```bash
-sudo apt install ./vaptforge_4.0.0_amd64.deb
+sudo apt install ./vaptforge_5.0.0_amd64.deb
 vaptforge
 ```
 
 **Portable AppImage**
 
 ```bash
-chmod +x VAPTForge-4.0.0-x86_64.AppImage
-./VAPTForge-4.0.0-x86_64.AppImage
+chmod +x VAPTForge-5.0.0-x86_64.AppImage
+./VAPTForge-5.0.0-x86_64.AppImage
 ```
 
 If FUSE is unavailable, add `--appimage-extract-and-run` to the launch command.

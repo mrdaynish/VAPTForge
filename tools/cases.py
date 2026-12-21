@@ -273,6 +273,8 @@ if __name__ == "__main__":
         v.open("Training-only-4!", True)
         for i, slug in enumerate(["01-portal", "02-branch", "03-retest"]):
             p = build(i)
+            if i == 0:
+                (out / "05-executive.pdf").write_bytes(export(p, "Executive", "pdf"))
             v.data["projects"][p["name"]] = p
             for fmt in ("pdf", "docx", "html"):
                 (out / (slug + "." + fmt)).write_bytes(

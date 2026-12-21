@@ -3,6 +3,7 @@
 import base64, json, io, re
 from collections import Counter
 from html import escape
+from . import review
 from .assessment import ACTIVE, LEVELS, now, require, view, GROUPS
 
 PROFILES = ["Client", "Executive", "Technical", "Retest", "Portfolio", "Internal"]
@@ -72,6 +73,12 @@ def projection(p, profile, selection=None):
     )
     result["classification"] = result["classification"] or "Confidential"
     result["coverage"] = coverage(p)
+    result["priorities"] = review.summary(records)
+    result["methodology"] = [
+        {k: v for k, v in g.items() if k != "missing"}
+        for g in review.coverage(p)
+        if g["group"] != "Custom items"
+    ]
     keys = "id title asset severity status impact remedy owner due score"
     if profile != "Executive":
         keys += " description category cwe reference vector rationale business proof"
@@ -130,6 +137,24 @@ def blocks(p, x, style, photos):
         n = sum(r["severity"] == l for r in outstanding)
         if n:
             yield "label", f"{l.upper()}     {n} active"
+    if not public:
+        s = x["priorities"]
+        yield "sub", "Management decisions"
+        yield "text", f"{s['high']} high or critical active • {s['late']} past due • {s['unassigned']} without an owner • {s['undated']} without a deadline."
+        if s["reviews"]:
+            yield "text", f"Review {s['reviews']} expired risk acceptance decisions."
+        if s["unassigned"]:
+            yield "text", "Assign accountable teams before the next remediation review."
+        if s["late"]:
+            yield "text", "Escalate missed dates and agree revised milestones with each owner."
+        yield "sub", "Active work by owner"
+        for team in s["owners"][:8]:
+            yield "text", f"{team['owner']}  /  {team['active']} active, {team['high']} high or critical, {team['late']} overdue"
+        if len(s["owners"]) > 8:
+            yield "text", "Showing the eight teams with the most overdue or high-priority items."
+        yield "sub", "Engagement coverage (all checks)"
+        for g in x["methodology"]:
+            yield "text", f"{g['group']}   /   {g['done']} of {g['total']} applicable complete, {g['blocked']} blocked"
     if public:
         yield "text", "Only severity and status are retained. Assets and findings are numbered for this document."
     else:
@@ -190,6 +215,16 @@ def blocks(p, x, style, photos):
 
 
 def export(p, profile, fmt, style="Indigo", photos=False, selection=None):
+    require(
+        review.verify(p)["ok"],
+        "Integrity check failed. Review the integrity panel before exporting.",
+    )
+    if selection is not None:
+        require(
+            isinstance(selection, list) and all(type(i) == int for i in selection),
+            "Invalid export selection.",
+        )
+        selection = set(selection)
     x = projection(p, profile, selection)
     if fmt == "json":
         return json.dumps(x, ensure_ascii=False, indent=2).encode()
@@ -335,6 +370,30 @@ def export(p, profile, fmt, style="Indigo", photos=False, selection=None):
         "Vector": "CVSS vector",
     }
     for k, t in content:
+        if k == "sub" and t == "Management decisions":
+            s = x["priorities"]
+            table = Table(
+                [
+                    ["HIGH / CRITICAL", "OVERDUE", "NO OWNER", "NO DEADLINE"],
+                    [str(s[k]) for k in ("high", "late", "unassigned", "undated")],
+                ],
+                colWidths=[120] * 4,
+                rowHeights=[22, 30],
+            )
+            table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), ink),
+                        ("BACKGROUND", (0, 1), (-1, 1), HexColor("#EEF2FA")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), HexColor("#FFFFFF")),
+                        ("TEXTCOLOR", (0, 1), (-1, 1), ink),
+                        ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, 0), 9),
+                        ("FONTSIZE", (0, 1), (-1, 1), 16),
+                    ]
+                )
+            )
+            flow.extend([CondPageBreak(90), Spacer(1, 10), table])
         if k == "break":
             cover = False
             flow.append(PageBreak())

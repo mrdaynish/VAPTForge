@@ -8,11 +8,13 @@ from contextlib import closing
 from pathlib import Path
 
 from . import store
+from . import __version__
 from .report import render
 
 
 def parser():
     app = argparse.ArgumentParser(prog="vaptforge", description=__doc__)
+    app.add_argument("--version",action="version",version="VAPTForge "+__version__)
     app.add_argument("--db", type=Path, default=Path("private/forge.sqlite3"))
     commands = app.add_subparsers(dest="command", required=True)
     server = commands.add_parser("serve", help="Run local web dashboard")

@@ -388,7 +388,7 @@ function ProjectFooter() {
         <span>© 2026 Mohammad Danish</span>
         <span>
           <i />
-          Local storage · v4.0.0
+          Local storage · v5.0.0
         </span>
       </div>
       {page && (

@@ -19,3 +19,4 @@ windows/*.obj
 *.vf4.recovery
 *.vf4
 !case-studies/training.vf4
+*.vf4.lock

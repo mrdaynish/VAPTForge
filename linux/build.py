@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = ROOT / "downloads" / "linux"
 OUT.mkdir(parents=True, exist_ok=True)
-VERSION = "4.0.0"
+VERSION = "5.0.0"
 DEB = OUT / f"vaptforge_{VERSION}_amd64.deb"
 IMAGE = OUT / f"VAPTForge-{VERSION}-x86_64.AppImage"
 RUNTIME_HASH = "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46"

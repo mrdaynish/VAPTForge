@@ -2,7 +2,7 @@
 
 ## Automatic builds
 
-Keep the hidden .github/workflows directory when uploading the source. In GitHub Actions run **Windows desktop release** to build and test on a temporary Windows runner. The manual run produces a downloadable artifact. A matching version tag such as v4.0.0 also creates a draft release after the checks pass. Review the artifacts before publishing. The hosted workflow builds unsigned files without access to signing credentials.
+Keep the hidden .github/workflows directory when uploading the source. In GitHub Actions run **Windows desktop release** to build and test on a temporary Windows runner. The manual run produces a downloadable artifact. A matching version tag such as v5.0.0 also creates a draft release after the checks pass. Review the artifacts before publishing. The hosted workflow builds unsigned files without access to signing credentials.
 
 The Windows checks run the extracted application from a path containing spaces, check the local dashboard and API, install the setup package silently and repeat the startup checks. They then uninstall it and check that the database remains. Run the smoke script only on a clean GitHub-hosted Windows runner.
 

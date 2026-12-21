@@ -3,12 +3,12 @@ import os
 import shutil
 import subprocess
 import sys
-import time
+from wait_ready import wait_ready
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
 
-PAGES = ("Overview", "Engagement", "Assets", "Methodology", "Findings", "Evidence",
+PAGES = ("Overview", "Insights", "Integrity", "Engagement", "Assets", "Methodology", "Findings", "Evidence",
          "Risk", "Advisories", "Knowledge base", "Remediation", "Retesting",
          "Reports", "Activity log")
 WIDTHS = (320, 390, 768, 1024, 1280, 1440)
@@ -34,7 +34,7 @@ CHECK = """() => {
 
 
 def run(page):
-    page.set_default_timeout(5000)
+    page.set_default_timeout(15000)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     def click(name):
@@ -85,6 +85,15 @@ def run(page):
         page.locator('aside').get_by_role('button',name=name,exact=True).click()
         page.locator('h1').get_by_text(name,exact=True).wait_for()
         inspect(name)
+        if name=="Insights":
+            capture("insights","body")
+            for width in WIDTHS:
+                page.set_viewport_size({"width":width,"height":900})
+                assert page.evaluate("""() => {
+                  const panels = Array.from(document.querySelectorAll(".vfStats,.vfStats ~ .vfCard"));
+                  return panels.length===4 && panels.slice(1).every((el,i)=>el.getBoundingClientRect().top-panels[i].getBoundingClientRect().bottom>=14);
+                }"""),width
+            page.set_viewport_size({"width":1440,"height":900})
         if name in ('Engagement','Assets','Methodology','Advisories'):
             click({'Engagement':'Edit engagement','Assets':'Add asset',
                    'Methodology':'Add check','Advisories':'Load catalog'}[name])
@@ -92,6 +101,10 @@ def run(page):
             if name == 'Engagement':
                 assert scope_gap() >= 14
             close()
+        if name == "Integrity":
+            click("Verify workspace")
+            page.get_by_text("Checks passed",exact=True).wait_for()
+            inspect("Integrity results")
         if name == 'Evidence':
             click('Attach image')
             inspect('Add image')
@@ -135,7 +148,7 @@ def run(page):
         inspect(name)
         close()
     assert not errors, errors
-    print('Spacing checks passed for 13 pages, editors and template lifecycle at',WIDTHS)
+    print('Spacing checks passed for 15 pages, editors and template lifecycle at',WIDTHS)
 
 
 if __name__ == '__main__':
@@ -145,7 +158,7 @@ if __name__ == '__main__':
         proc = subprocess.Popen([sys.executable,'-m','vaptforge','--db',str(vault),'serve','--port','8965'])
         try:
             browser = pw.chromium.launch(executable_path=os.getenv("VAPT_CHROMIUM"))
-            time.sleep(1)
+            wait_ready(proc,8965)
             assert proc.poll() is None
             run(browser.new_page(reduced_motion='reduce',viewport={'width':1440,'height':900}))
             browser.close()

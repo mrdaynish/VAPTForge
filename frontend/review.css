@@ -1,0 +1,111 @@
+.vfGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 16px;
+}
+.vfCard,
+.vfCompare {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  align-items: stretch;
+}
+.vfCard :is(p, h3, h2) {
+  margin: 0;
+}
+.vfCard .vfNumber {
+  font-size: 2rem;
+  color: #c3b5ff;
+  letter-spacing: -0.04em;
+}
+.vfCard progress {
+  width: 100%;
+  height: 10px;
+  border: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #ffffff12;
+  accent-color: #9e87ff;
+}
+.vfCard progress::-webkit-progress-bar {
+  background: #ffffff12;
+}
+.vfCard progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #8662ed, #7cdfe4);
+  border-radius: 9px;
+}
+.vfBar {
+  display: grid;
+  grid-template-columns: 85px 1fr 45px;
+  align-items: center;
+  gap: 10px;
+}
+.vfBar strong {
+  text-align: right;
+}
+.vfCard button {
+  white-space: normal;
+  height: auto;
+  overflow-wrap: anywhere;
+}
+.vfOwner {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  text-align: left;
+}
+.vfOwner span {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.vfCompare {
+  padding: 16px;
+  border-radius: 16px;
+  background: #998aff0d;
+  border: 1px solid #b2a1fa36;
+}
+.vfCard code {
+  white-space: normal;
+  word-break: break-all;
+}
+.vfCard > small,
+.vfCompare > small {
+  color: #c6baff;
+  font-weight: 600;
+}
+@media (max-width: 520px) {
+  .vfGrid {
+    gap: 12px;
+  }
+  .vfCard {
+    padding: 16px;
+  }
+  .vfOwner svg {
+    display: none;
+  }
+  .vfBar {
+    grid-template-columns: 72px 1fr 34px;
+  }
+}
+
+.vfGrid, .vfCard + .vfCard, .vfGrid + .vfCard, .vfCard + .row {
+  margin-block-start: 18px;
+}
+.vfGrid { margin-block-end: 18px; }
+.vfGrid > .vfCard + .vfCard { margin-block-start: 0; }
+.box.vfCard strong:not(.vfNumber) {font-size: 1rem; letter-spacing: normal; line-height: 1.45;}
+.vfGrid.vfStats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.vfStats .vfCard { justify-content:space-between; }
+.vfCard .vfOwner span { margin-inline-start:auto; }
+.vfCard .vfOwner strong { text-align:left; }
+.vfCard .vfOwner svg { flex:none; }
+.vfCard .vfCompare button { text-align:left; }
+@media (max-width:740px) {
+  .vfGrid.vfStats {grid-template-columns: repeat(2,minmax(0,1fr));}
+  .vfCard .vfOwner span {margin-inline-start:0;}
+}
+@media (max-width:360px) {
+  .vfGrid.vfStats {grid-template-columns:1fr;}
+}

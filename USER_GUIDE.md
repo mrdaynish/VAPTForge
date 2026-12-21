@@ -29,8 +29,8 @@ Choose **one** option for your computer. The packaged app includes Python and th
 |---|---|---|
 | Windows x64 | [Setup wizard](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/VAPTForge-Setup-x64.exe) | You want a Start menu shortcut. |
 | Windows x64 | [Portable ZIP](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/VAPTForge-Windows.zip) | You prefer to extract and launch the app yourself. |
-| Debian-based Linux x64 | [DEB package](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/linux/vaptforge_4.0.0_amd64.deb) | You use apt and have administrator access. |
-| Linux x64 | [AppImage](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/linux/VAPTForge-4.0.0-x86_64.AppImage) | You want a portable file. |
+| Debian-based Linux x64 | [DEB package](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/linux/vaptforge_5.0.0_amd64.deb) | You use apt and have administrator access. |
+| Linux x64 | [AppImage](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/linux/VAPTForge-5.0.0-x86_64.AppImage) | You want a portable file. |
 | Linux x64 without sudo | [install.sh](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/linux/install.sh) and the DEB above | Keep both together. Save [uninstall.sh](https://raw.githubusercontent.com/mrdaynish/VAPTForge/main/downloads/linux/uninstall.sh) for removal. |
 
 > **Before you run it** — These builds are unsigned. Use fictional or sanitized data while evaluating. Independent security review and full native installation checks are pending. Keep OS protections enabled. If you already use VAPTForge, [back up your vault](#backup-and-recovery) before changing versions.
@@ -63,21 +63,21 @@ Use an Intel or AMD 64-bit system with glibc 2.28 or later. Open a terminal **in
 **Debian, Kali or Ubuntu with apt** — Install system-wide, then launch as your regular user. Missing system libraries may require a network connection.
 
 ```bash
-sudo apt install ./vaptforge_4.0.0_amd64.deb
+sudo apt install ./vaptforge_5.0.0_amd64.deb
 vaptforge
 ```
 
 **AppImage** — Allow execution once, then launch the file.
 
 ```bash
-chmod +x VAPTForge-4.0.0-x86_64.AppImage
-./VAPTForge-4.0.0-x86_64.AppImage
+chmod +x VAPTForge-5.0.0-x86_64.AppImage
+./VAPTForge-5.0.0-x86_64.AppImage
 ```
 
 If FUSE is unavailable, use the extraction mode instead.
 
 ```bash
-./VAPTForge-4.0.0-x86_64.AppImage --appimage-extract-and-run
+./VAPTForge-5.0.0-x86_64.AppImage --appimage-extract-and-run
 ```
 
 **Current user only** — Keep the matching DEB and install.sh in the same folder. The script needs dpkg-deb and GNU coreutils. It verifies the DEB and creates a menu shortcut.
@@ -86,6 +86,26 @@ If FUSE is unavailable, use the extraction mode instead.
 bash install.sh
 "$HOME/.local/bin/vaptforge"
 ```
+
+### Upgrade from VAPTForge 4
+
+Before installing, open **Settings → Encrypted backup**, save a backup with a separate passphrase and close the old app. Test the upgrade with a copy. V5 reads the existing `.vf4` vault. A new activity entry establishes a baseline for older history. Editing that file with v4 afterward can leave gaps in the chain. To roll back, use your untouched v4 copy.
+
+### Review an engagement in version 5
+
+1. **Settings → Vault access** lets you create, replace or disable recovery. Disabling removes the local recovery file. It cannot erase copies saved elsewhere. If the old key may have leaked, change the passphrase and create a fresh recovery key. Five failed attempts on the same protected action trigger a temporary wait within the running process. This cannot prevent offline password guessing.
+2. **Insights → Duplicate review** separates title matches from suggestions based on a shared CVE or normalized title on the same asset. Compare both observations. Keep distinct issues separate, or merge with a written reason. A merge removes the candidate from active totals and retains its history. Back up first because the interface has no undo. Clear outdated title matches after changing an asset or title.
+3. **Reports → Executive** includes overdue work, high and critical counts, missing assignments, deadlines and the top eight owner groups. Approve findings first. Totals follow the eligible selection. Methodology totals cover the whole engagement. Review client-facing fields manually before sharing. Portfolio exports exclude this additional detail.
+4. **Advisories** shows explicit CVE references. Import a local KEV JSON snapshot and inspect its filename, timestamp and SHA-256. Search by CVE, product or vendor. Record applicability and the reason. Use **Needs review only** to find pending or stale decisions. Changes to the associated bulletin or finding context can flag a decision for review. The catalog deadline is distinct from your own due date. Search **Knowledge base** by category, title or CWE to reuse guidance.
+5. **Methodology** shows completed, blocked and excluded checks. Open a check to assign an owner and date. For VF-003 enter 3 as the linked finding number. Completed checks without a reference or linked finding appear under missing evidence. Excluded items do not count toward the denominator.
+6. **Integrity → Verify workspace** checks the activity chain and attachment bytes. Investigate a failure before exporting. Keep a separately stored JSON manifest to compare revisions. Record fingerprints describe the current snapshot. They do not independently verify that it is the latest one. The chain cannot establish the identity of a reviewer or prove that earlier history was authentic.
+7. **Insights** shows active findings by age and owner. Select an owner to inspect the matching active findings. Age starts at the first observation. A reopened finding keeps that date. Review overdue risk acceptances separately from active work.
+8. **Findings** reuses searchable record text during filtering. Import matching uses an index to handle repeated observations. The vault still saves a complete encrypted snapshot. Keep to one user and one process per local vault.
+9. **Before distribution**, run the test suite and package checks described in the verification notes. Test a clean install and backup restoration with disposable data on your target system. The included builds are unsigned.
+
+[Open the fictional executive report](case-studies/05-executive.pdf)
+
+![Insights for the fictional student portal](docs/insights.png)
 
 ## First launch
 
@@ -332,7 +352,7 @@ New vaults, changes, resets and new backups require 8–256 characters, includin
 | Linux packages | `~/.local/share/vaptforge/private/forge.vf4` or the configured XDG data directory. Check with `vaptforge --data-path` for installed commands. |
 | Source checkout | `private/forge.vf4` under the working directory |
 
-**Upgrading from v3** — Stop v3 and preserve an untouched backup. Before first v4 setup, place a copy named `forge.sqlite3` in the destination private directory. Opt into migration when prompted. Verify counts and a sample record. The old SQLite copy stays unencrypted. Protect it separately.
+**Upgrading from v3** — Stop v3 and preserve an untouched backup. Before first v5 setup, place a copy named `forge.sqlite3` in the destination private directory. Opt into migration when prompted. Verify counts and a sample record. The old SQLite copy stays unencrypted. Protect it separately.
 
 **Remove the program** — Stop the service first. Use Windows Installed apps for setup, delete the extracted portable program folder or AppImage, run `sudo apt remove vaptforge` for DEB, or run `bash uninstall.sh` for a script installation. These actions preserve the vault. Under **Settings → Manage workspaces**, archive a workspace to hide it, restore it to resume work or delete an archived workspace permanently. Deleting a workspace does not remove separate backups.
 
@@ -366,7 +386,7 @@ python -m vaptforge serve --open
 
 The compiled interface is included. To rebuild it, run `npm --prefix frontend ci`, then `npm --prefix frontend run build`. Legacy CLI commands use separate unencrypted SQLite storage. For Linux package checks, see the build notes below.
 
-**Test scope** — 36 application tests passed. Linux checks covered extracted DEB launch, AppImage extraction mode, user installation and removal, vault reuse and report export on Debian. Native Windows and privileged DEB installation, FUSE mounting, Kali and Ubuntu need separate confirmation.
+**Test scope** — 46 application tests passed. Linux checks covered extracted DEB launch, AppImage extraction mode, user installation and removal, vault reuse and report export on Debian. Native Windows and privileged DEB installation, FUSE mounting, Kali and Ubuntu need separate confirmation.
 
 [Windows guide](docs/windows.md) · [Linux guide](docs/linux.md) · [Windows build](docs/build-windows.md) · [Linux build](docs/linux-build.md) · [Data design and verification](docs/verification.md) · [Case generator](tools/cases.py) · [Windows verifier for signed releases](windows/Verify-Update.ps1)
 

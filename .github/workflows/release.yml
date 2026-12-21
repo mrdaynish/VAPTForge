@@ -51,7 +51,7 @@ jobs:
           python3 linux/check.py
       - name: Check Debian installation and removal
         run: |
-          sudo apt-get install -y ./downloads/linux/vaptforge_4.0.0_amd64.deb
+          sudo apt-get install -y ./downloads/linux/vaptforge_5.0.0_amd64.deb
           vaptforge --version
           sudo apt-get remove -y vaptforge
       - uses: actions/upload-artifact@v4

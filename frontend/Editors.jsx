@@ -25,15 +25,20 @@ export function Editor({ kind, seed = {}, p, save, busy }) {
     create: "New engagement",
     asset: "Asset details",
     check: "Coverage record",
-    template: "New template",
+    template: "New template", advisory:"Review advisory", compare:"Compare findings", revoke:"Disable recovery",
     settings: "Vault preferences",
     backup: "Encrypted backup",
     delete: "Delete archived workspace",
   }[kind];
   const profile = ["create", "profile"].includes(kind);
   return (
-    <form noValidate onSubmit={submit((v) => save(kind, v))}>
+    <form noValidate onSubmit={submit((v) => save(kind, kind==="compare"?{...v,merge:v.choice==="Merge into primary"}:v))}>
       <h2>{title}</h2>
+      {kind==="revoke"&&<><p>This removes the current recovery key for this vault. If you forget the passphrase you will need a separate backup.</p>{f("current","Current passphrase","password",true)}</>}
+      {kind==="advisory"&&<><h3>{seed.code} · {code(seed.id)}</h3>{f("verdict","Applicability",["Needs review","Applicable","Not applicable"])}{f("note","Review reason (8+ characters)","area",true)}</>}
+      {kind==="compare"&&<>{[seed.primary,seed.id].map(id=><section key={id} className="box vfCard"><strong>{id===seed.primary?"Primary":"Candidate"} · {code(id)} · {p.records[id-1].title}</strong><span>{p.records[id-1].asset}</span><pre>{p.records[id-1].evidence}</pre></section>)}
+      <p>Merging retires the candidate from active totals and keeps its original evidence. This cannot be undone in the interface.</p>
+      {f("choice","Decision",["Keep separate","Merge into primary"],true)}{f("note","Review reason (8+ characters)","area",true)}</>}
       {profile && (
         <>
           {kind === "create" && f("name", "Workspace name", "", true)}
@@ -119,6 +124,8 @@ export function Editor({ kind, seed = {}, p, save, busy }) {
             "Blocked",
             "Not applicable",
           ])}
+          <Pair>{f("owner","Owner")}{f("due","Deadline","date")}</Pair>
+          {f("recordId","Linked finding number")}
           {f("reference", "Evidence reference")}
           {f("note", "Outcome or reason", "area", d.state !== "Pending")}
         </>
