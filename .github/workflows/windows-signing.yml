@@ -38,6 +38,17 @@ jobs:
       - run: git diff --exit-code -- vaptforge/static
       - run: python -m unittest discover -s tests
       - run: python -c "from tools.build_download import build_launcher; build_launcher()"
+      - name: Confirm unsigned launchers are rejected
+        run: |
+          $env:EXPECTED = '0' * 64
+          $rejected = $false
+          try {
+            ./windows/Accept-Signature.ps1 -Source dist/VAPTForge/VAPTForge.exe -Destination "$env:RUNNER_TEMP/test.exe"
+          } catch {
+            if ($_.Exception.Message -ne 'Expected valid timestamped Authenticode signature') { throw }
+            $rejected = $true
+          }
+          if (!$rejected) { throw 'Unsigned launcher accepted' }
       - uses: actions/upload-artifact@v4
         if: inputs.sign
         id: launcher
