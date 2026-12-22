@@ -49,7 +49,7 @@ def sign(path):
     run("signtool", "verify", "/pa", "/all", "/tw", path)
 
 
-def build():
+def build_launcher():
     OUT.mkdir(exist_ok=True)
     if APP.exists():
         shutil.rmtree(APP)
@@ -118,7 +118,9 @@ def build():
         "-o",
         exe,
     )
-    sign(exe)
+
+
+def build_installer():
     paths = sorted(APP.rglob("*"), reverse=True)
     remove_script = WIN / "remove.nsh"
     try:
@@ -130,7 +132,10 @@ def build():
         run("makensis", "/V2" if os.name == "nt" else "-V2", "setup.nsi")
     finally:
         remove_script.unlink(missing_ok=True)
-    sign(SETUP)
+
+
+def package():
+    paths = sorted(APP.rglob("*"), reverse=True)
     with ZipFile(TARGET, "w", ZIP_DEFLATED) as archive:
         for path in paths:
             if path.is_file():
@@ -140,6 +145,14 @@ def build():
             "w", encoding="ascii", newline="\n"
         ) as checksum:
             checksum.write(sha(path) + "  " + path.name + "\n")
+
+
+def build():
+    build_launcher()
+    sign(APP / "VAPTForge.exe")
+    build_installer()
+    sign(SETUP)
+    package()
 
 
 if __name__ == "__main__":

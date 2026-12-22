@@ -10,6 +10,7 @@ SetCompressor /SOLID lzma
 !define MUI_UNICON "app.ico"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\VAPTForge"
 VIProductVersion "5.0.0.0"
+VIAddVersionKey /LANG=1033 "ProductVersion" "5.0.0"
 VIAddVersionKey /LANG=1033 "ProductName" "VAPTForge"
 VIAddVersionKey /LANG=1033 "CompanyName" "Mohammad Danish"
 VIAddVersionKey /LANG=1033 "FileDescription" "VAPTForge Setup (x64)"

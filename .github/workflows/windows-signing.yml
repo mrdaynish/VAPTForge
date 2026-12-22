@@ -1,0 +1,101 @@
+name: Windows signing
+on:
+  push:
+    branches: [prepare/windows-signing]
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: Request production signatures on main
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    if: ${{ !inputs.sign || (github.ref == 'refs/heads/main' && github.repository == 'mrdaynish/VAPTForge') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare Windows tools
+        run: |
+          python -m pip install -r requirements.txt httpx ziglang==0.13.0
+          if ($LASTEXITCODE) { throw 'Dependency installation failed' }
+          python -c "import ziglang,pathlib; print(pathlib.Path(ziglang.__file__).parent)" >> $env:GITHUB_PATH
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          "${env:ProgramFiles(x86)}\NSIS" >> $env:GITHUB_PATH
+      - run: npm --prefix frontend ci
+      - run: npm --prefix frontend run build
+      - run: git diff --exit-code -- vaptforge/static
+      - run: python -m unittest discover -s tests
+      - run: python -c "from tools.build_download import build_launcher; build_launcher()"
+      - uses: actions/upload-artifact@v4
+        if: inputs.sign
+        id: launcher
+        with:
+          name: unsigned-launcher
+          path: dist/VAPTForge/VAPTForge.exe
+          if-no-files-found: error
+          retention-days: 1
+      - uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        if: inputs.sign
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: launcher
+          github-artifact-id: ${{ steps.launcher.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed/launcher
+      - name: Verify launcher identity and timestamp
+        if: inputs.sign
+        env:
+          EXPECTED: ${{ vars.SIGNPATH_CERT_SHA256 }}
+        run: ./windows/Accept-Signature.ps1 -Source signed/launcher/VAPTForge.exe -Destination dist/VAPTForge/VAPTForge.exe
+      - run: python -c "from tools.build_download import build_installer; build_installer()"
+      - uses: actions/upload-artifact@v4
+        if: inputs.sign
+        id: installer
+        with:
+          name: unsigned-installer
+          path: downloads/VAPTForge-Setup-x64.exe
+          if-no-files-found: error
+          retention-days: 1
+      - uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        if: inputs.sign
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.installer.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed/installer
+      - name: Verify installer identity and timestamp
+        if: inputs.sign
+        env:
+          EXPECTED: ${{ vars.SIGNPATH_CERT_SHA256 }}
+        run: ./windows/Accept-Signature.ps1 -Source signed/installer/VAPTForge-Setup-x64.exe -Destination downloads/VAPTForge-Setup-x64.exe
+      - run: python -c "from tools.build_download import package; package()"
+      - run: python tools/check_download.py
+      - run: ./windows/smoke.ps1
+      - uses: actions/upload-artifact@v4
+        if: inputs.sign
+        with:
+          name: signed-windows-x64
+          if-no-files-found: error
+          path: |
+            downloads/VAPTForge-Setup-x64.exe
+            downloads/VAPTForge-Windows.zip
+            downloads/*.sha256

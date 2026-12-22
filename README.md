@@ -68,6 +68,12 @@ See the [Linux guide](docs/linux.md) for prerequisites, data locations and remov
 
 </details>
 
+### Code signing policy
+
+The current Windows packages are unsigned. We are preparing to apply for free signing through [SignPath.io](https://signpath.io) with a certificate from [SignPath Foundation](https://signpath.org). Approval has not been granted and no endorsement is implied. Keep SmartScreen enabled.
+
+[Code signing policy and privacy](docs/code-signing.md) · [Windows build instructions](docs/build-windows.md)
+
 ## Quick start
 
 1. **Open the dashboard.** Leave the launcher running. If the browser does not open, visit [127.0.0.1:8765](http://127.0.0.1:8765).
